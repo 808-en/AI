@@ -1,22 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="bloxd">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bloxd Agent Blue</title>
+    <link href="themes.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #f0f4f9;
-            --sidebar-bg: #e8eaed;
-            --surface-color: #ffffff;
-            --text-primary: #1f1f1f;
-            --text-secondary: #444746;
-            --accent-color: #0b57d0;
-            --border-color: #c7c7c7;
             --border-radius-lg: 24px;
             --border-radius-sm: 8px;
-            --input-bg: #f0f4f9;
             --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
@@ -29,6 +22,16 @@
             --text-secondary: #c4c7c5;
             --border-color: #444746;
             --input-bg: #282a2c;
+        }
+
+        body.light-mode {
+            --bg-color: #f0f4f9;
+            --sidebar-bg: #e8eaed;
+            --surface-color: #ffffff;
+            --text-primary: #1f1f1f;
+            --text-secondary: #444746;
+            --border-color: #c7c7c7;
+            --input-bg: #f0f4f9;
         }
 
         * {
@@ -45,51 +48,6 @@
             height: 100vh;
             overflow: hidden;
             transition: background-color 0.3s, color 0.3s;
-        }
-
-        body.text-serif {
-            --font-family: Georgia, 'Times New Roman', serif;
-        }
-
-        body.text-mono {
-            --font-family: 'Courier New', monospace;
-        }
-
-        body.text-rounded {
-            --font-family: 'Trebuchet MS', Arial, sans-serif;
-        }
-
-        body.background-slate {
-            --bg-color: #e8edf5;
-            --sidebar-bg: #dce3ee;
-            --surface-color: #f7f9fc;
-            --input-bg: #e8edf5;
-        }
-
-        body.background-forest {
-            --bg-color: #e8f1ea;
-            --sidebar-bg: #d8e6dc;
-            --surface-color: #f7fbf8;
-            --input-bg: #e8f1ea;
-        }
-
-        body.background-dusk {
-            --bg-color: #f2eaf5;
-            --sidebar-bg: #e8dced;
-            --surface-color: #fbf7fc;
-            --input-bg: #f2eaf5;
-        }
-
-        body.dark-mode.background-slate,
-        body.device-dark.background-slate,
-        body.dark-mode.background-forest,
-        body.device-dark.background-forest,
-        body.dark-mode.background-dusk,
-        body.device-dark.background-dusk {
-            --bg-color: #131314;
-            --sidebar-bg: #1e1f22;
-            --surface-color: #1e1f22;
-            --input-bg: #282a2c;
         }
 
         .sidebar {
@@ -222,8 +180,7 @@
             flex-direction: column;
             position: relative;
             background-color: var(--surface-color);
-            border-radius: var(--border-radius-lg) 0 0 var(--border-radius-lg);
-            margin: 10px 0;
+            border-left: 1px solid var(--border-color);
             box-shadow: -2px 0 10px rgba(0, 0, 0, 0.05);
             transition: background-color 0.3s;
         }
@@ -232,7 +189,7 @@
             padding: 20px 30px;
             font-size: 1.5rem;
             font-weight: 500;
-            border-bottom: 1px solid var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
             color: var(--text-primary);
         }
 
@@ -248,7 +205,7 @@
         .message {
             max-width: 85%;
             padding: 15px 20px;
-            border-radius: var(--border-radius-lg);
+            border-radius: 0;
             line-height: 1.5;
             overflow-wrap: anywhere;
         }
@@ -257,7 +214,6 @@
             align-self: flex-end;
             background-color: var(--input-bg);
             color: var(--text-primary);
-            border-bottom-right-radius: 4px;
         }
 
         .message.agent {
@@ -307,14 +263,14 @@
         .input-area {
             padding: 20px 30px;
             background: var(--surface-color);
-            border-radius: 0 0 0 var(--border-radius-lg);
+            border-top: 1px solid var(--border-color);
         }
 
         .input-box {
             display: flex;
             gap: 4px;
             background-color: var(--input-bg);
-            border-radius: var(--border-radius-lg);
+            border-radius: 0;
             padding: 10px 14px;
             align-items: center;
             min-width: 0;
@@ -579,21 +535,39 @@
             width: 100%;
         }
 
-        .theme-options {
+        .settings-tabs {
             display: flex;
-            gap: 10px;
+            gap: 0;
+            margin: -6px 0 20px;
+            border-bottom: 1px solid var(--border-color);
         }
 
-        .theme-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 2px solid transparent;
+        .settings-tab {
+            padding: 10px 14px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
             cursor: pointer;
         }
 
-        .theme-btn.active {
-            border-color: var(--text-primary);
+        .settings-tab[aria-selected="true"] {
+            border-bottom-color: var(--accent-color);
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .settings-panel[hidden] {
+            display: none;
+        }
+
+        .font-preview {
+            margin-top: 8px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
         }
 
         .typing-indicator {
@@ -606,6 +580,19 @@
         .recording {
             color: #c62828 !important;
             background: rgba(198, 40, 40, 0.12) !important;
+        }
+
+        #main-chat .message,
+        #main-chat .message-attachment img,
+        #main-chat .input-box,
+        #main-chat .input-box button,
+        #main-chat .model-trigger,
+        #main-chat .model-menu,
+        #main-chat .model-option,
+        #main-chat .model-trigger-icon,
+        #main-chat .model-option-icon,
+        #main-chat .model-option-badge {
+            border-radius: 0;
         }
 
         @media (max-width: 760px) {
@@ -804,73 +791,71 @@
     <div class="modal-overlay" id="settings-modal">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <div class="modal-header">
-                <span id="settings-title">Visual Settings</span>
+                <span id="settings-title">Settings</span>
                 <button class="modal-close" onclick="closeSettings()" aria-label="Close settings">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="setting-group">
-                <label for="ai-runtime">AI Runtime <span class="beta-badge">BETA</span></label>
-                <select class="setting-select" id="ai-runtime" onchange="setAIRuntime(this.value)">
-                    <option value="auto">Automatic (recommended)</option>
-                    <option value="cpu">CPU fallback</option>
-                    <option value="webgpu">WebGPU (Beta)</option>
-                </select>
-                <p class="setting-help">
-                    Automatic uses WebGPU when available and switches to CPU if it fails. CPU fallback works without WebGPU but may be slower.
-                    WebGPU is experimental and has not been tested by the project owner.
-                </p>
+            <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+                <button class="settings-tab" id="settings-tab-theme" type="button" role="tab" aria-controls="settings-panel-theme" aria-selected="true" onclick="showSettingsTab('theme', this)">Theme</button>
+                <button class="settings-tab" id="settings-tab-ai" type="button" role="tab" aria-controls="settings-panel-ai" aria-selected="false" onclick="showSettingsTab('ai', this)">AI</button>
+                <button class="settings-tab" id="settings-tab-general" type="button" role="tab" aria-controls="settings-panel-general" aria-selected="false" onclick="showSettingsTab('general', this)">General</button>
             </div>
 
-            <div class="setting-group">
-                <label for="display-mode">Appearance</label>
-                <select class="setting-select" id="display-mode" onchange="setDisplayMode(this.value)">
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                    <option value="device">Device</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label for="text-theme">Text Theme</label>
-                <select class="setting-select" id="text-theme" onchange="setTextTheme(this.value)">
-                    <option value="default">Default</option>
-                    <option value="serif">Serif</option>
-                    <option value="mono">Monospace</option>
-                    <option value="rounded">Rounded</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label for="background-theme">Background Color Theme</label>
-                <select class="setting-select" id="background-theme" onchange="setBackgroundTheme(this.value)">
-                    <option value="default">Default</option>
-                    <option value="slate">Slate</option>
-                    <option value="forest">Forest</option>
-                    <option value="dusk">Dusk</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label for="agent-icon-select">Agent Icon</label>
-                <select class="setting-select" id="agent-icon-select" onchange="setAgentIcon(this.value)">
-                    <option value="robot">Robot</option>
-                    <option value="computer">Computer</option>
-                    <option value="logo">Logo</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label>Accent Color</label>
-                <div class="theme-options">
-                    <button class="theme-btn active" style="background-color:#0b57d0" onclick="setTheme('#0b57d0', this)" aria-label="Blue accent"></button>
-                    <button class="theme-btn" style="background-color:#8e24aa" onclick="setTheme('#8e24aa', this)" aria-label="Purple accent"></button>
-                    <button class="theme-btn" style="background-color:#2e7d32" onclick="setTheme('#2e7d32', this)" aria-label="Emerald accent"></button>
-                    <button class="theme-btn" style="background-color:#c62828" onclick="setTheme('#c62828', this)" aria-label="Red accent"></button>
-                    <button class="theme-btn" style="background-color:#000000" onclick="setTheme('#000000', this)" aria-label="Black accent"></button>
+            <section class="settings-panel" id="settings-panel-theme" role="tabpanel" aria-labelledby="settings-tab-theme" tabindex="0">
+                <div class="setting-group">
+                    <label for="site-theme">Theme</label>
+                    <select class="setting-select" id="site-theme" onchange="setSiteTheme(this.value)">
+                        <option value="bloxd">Bloxd</option>
+                        <option value="bloxdhub">BloxdHub</option>
+                        <option value="crimson">Crimson</option>
+                        <option value="emerald">Emerald</option>
+                        <option value="amethyst">Amethyst</option>
+                        <option value="sunset">Sunset</option>
+                    </select>
                 </div>
-            </div>
+                <div class="setting-group">
+                    <label for="display-mode">Appearance</label>
+                    <select class="setting-select" id="display-mode" onchange="setDisplayMode(this.value)">
+                        <option value="theme">Theme default</option>
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="device">Device</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <label for="site-font">Site font</label>
+                    <select class="setting-select" id="site-font" onchange="setSiteFont(this.value)"></select>
+                    <div class="font-preview" id="font-preview">The quick brown fox jumps over the lazy dog.</div>
+                </div>
+            </section>
+
+            <section class="settings-panel" id="settings-panel-ai" role="tabpanel" aria-labelledby="settings-tab-ai" tabindex="0" hidden>
+                <div class="setting-group">
+                    <label for="ai-runtime">AI Runtime <span class="beta-badge">BETA</span></label>
+                    <select class="setting-select" id="ai-runtime" onchange="setAIRuntime(this.value)">
+                        <option value="auto">Automatic (recommended)</option>
+                        <option value="cpu">CPU fallback</option>
+                        <option value="webgpu">WebGPU (Beta)</option>
+                    </select>
+                    <p class="setting-help">
+                        Automatic uses WebGPU when available and switches to CPU if it fails. CPU fallback works without WebGPU but may be slower.
+                        WebGPU is experimental and has not been tested by the project owner.
+                    </p>
+                </div>
+            </section>
+
+            <section class="settings-panel" id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general" tabindex="0" hidden>
+                <div class="setting-group">
+                    <label for="agent-icon-select">Agent Icon</label>
+                    <select class="setting-select" id="agent-icon-select" onchange="setAgentIcon(this.value)">
+                        <option value="robot">Robot</option>
+                        <option value="computer">Computer</option>
+                        <option value="logo">Logo</option>
+                    </select>
+                </div>
+            </section>
         </div>
     </div>
 

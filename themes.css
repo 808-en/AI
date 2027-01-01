@@ -232,6 +232,17 @@ html[data-theme="sunset"] {
   --surface-blur: 9px;
 }
 
+html[data-theme] {
+  --bg-color: var(--bg);
+  --sidebar-bg: var(--surface);
+  --surface-color: var(--surface-elevated);
+  --text-primary: var(--text);
+  --text-secondary: var(--muted);
+  --accent-color: var(--primary);
+  --border-color: var(--border);
+  --input-bg: var(--control-bg);
+}
+
 .swatch {
   width: 14px;
   height: 14px;

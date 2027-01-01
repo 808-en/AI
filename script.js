@@ -9,6 +9,25 @@ let deviceColorScheme = null;
 let inferenceQueue = Promise.resolve();
 let preferredRuntime = 'auto';
 
+const siteThemes = ['bloxd', 'bloxdhub', 'crimson', 'emerald', 'amethyst', 'sunset'];
+const siteFonts = [
+    'ABeeZee', 'Alegreya', 'Alegreya Sans', 'Alfa Slab One', 'Archivo', 'Arimo', 'Asap', 'Assistant',
+    'Barlow', 'Barlow Condensed', 'Bebas Neue', 'Bitter', 'Cabin', 'Cairo', 'Catamaran', 'Chakra Petch', 'Chivo',
+    'Comfortaa', 'Cormorant Garamond', 'DM Mono', 'DM Sans', 'DM Serif Display', 'Dosis',
+    'EB Garamond', 'Exo 2', 'Fira Code', 'Fira Sans', 'Frank Ruhl Libre', 'Gabarito',
+    'Heebo', 'Hind', 'IBM Plex Mono', 'IBM Plex Sans', 'IBM Plex Serif', 'Inconsolata',
+    'Instrument Sans', 'Inter', 'Josefin Sans', 'Jost', 'Karla', 'Lato', 'Lexend',
+    'Libre Baskerville', 'Libre Franklin', 'Lilita One', 'Lora', 'Manrope', 'Merriweather',
+    'Merriweather Sans', 'Montserrat', 'M PLUS 1', 'Mulish', 'Nanum Gothic', 'Newsreader',
+    'Noto Sans', 'Noto Sans Mono', 'Noto Serif', 'Nunito', 'Nunito Sans', 'Open Sans',
+    'Orbitron', 'Oswald', 'Outfit', 'Oxygen', 'PT Sans', 'PT Serif', 'Pacifico', 'Playfair Display',
+    'Plus Jakarta Sans', 'Poppins', 'Public Sans', 'Quicksand', 'Rajdhani', 'Raleway',
+    'Readex Pro', 'Roboto', 'Roboto Condensed', 'Roboto Mono', 'Roboto Slab', 'Rokkitt',
+    'Rubik', 'Saira', 'Sora', 'Source Code Pro', 'Source Sans 3', 'Source Serif 4', 'Space Grotesk',
+    'Space Mono', 'Spectral', 'Spline Sans', 'Tajawal', 'Teko', 'Titillium Web', 'Ubuntu',
+    'Ubuntu Mono', 'Urbanist', 'Varela Round', 'Work Sans', 'Yanone Kaffeesatz', 'Zilla Slab'
+];
+
 const languages = [
     { code: 'en', name: 'English', flag: '🇺🇸' }, { code: 'es', name: 'Spanish', flag: '🇪🇸' },
     { code: 'de', name: 'German', flag: '🇩🇪' }, { code: 'ru', name: 'Russian', flag: '🇷🇺' },
@@ -37,10 +56,11 @@ let cpuPipelinePromise = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     populateLanguages();
-    initializePreferences();
-    setupModelPicker();
+    populateFontOptions();
     deviceColorScheme = window.matchMedia('(prefers-color-scheme: dark)');
     deviceColorScheme.addEventListener?.('change', updateDeviceAppearance);
+    initializePreferences();
+    setupModelPicker();
     await loadKnowledgeBases();
     const saved = localStorage.getItem('selectedModel') || 'carbon';
     selectModel(legacyModelIds[saved] || saved, false);
@@ -65,45 +85,78 @@ async function loadModelNotes(model) {
 }
 
 function initializePreferences() {
-    const displayMode = localStorage.getItem('displayMode') || 'device';
-    const textTheme = localStorage.getItem('textTheme') || 'default';
-    const backgroundTheme = localStorage.getItem('backgroundTheme') || 'default';
+    const displayMode = localStorage.getItem('displayMode') || 'theme';
+    const theme = localStorage.getItem('siteTheme') || 'bloxd';
+    const font = localStorage.getItem('siteFont') || 'Inter';
     const agentIcon = localStorage.getItem('agentIcon') || 'robot';
-    const accentColor = localStorage.getItem('accentColor') || '#0b57d0';
     const savedRuntime = localStorage.getItem('aiRuntime');
     preferredRuntime = ['auto', 'webgpu', 'cpu'].includes(savedRuntime) ? savedRuntime : 'auto';
     document.getElementById('display-mode').value = displayMode;
-    document.getElementById('text-theme').value = textTheme;
-    document.getElementById('background-theme').value = backgroundTheme;
     document.getElementById('agent-icon-select').value = agentIcon;
     document.getElementById('ai-runtime').value = preferredRuntime;
     setDisplayMode(displayMode, false);
-    setTextTheme(textTheme, false);
-    setBackgroundTheme(backgroundTheme, false);
+    setSiteTheme(theme, false);
+    setSiteFont(font, false);
     setAgentIcon(agentIcon, false);
-    document.documentElement.style.setProperty('--accent-color', accentColor);
-    document.querySelectorAll('.theme-btn').forEach(button => button.classList.toggle('active', (button.getAttribute('onclick') || '').includes(accentColor)));
 }
 
 function setDisplayMode(mode, save = true) {
-    document.body.classList.remove('dark-mode', 'device-dark');
-    if (mode === 'dark') document.body.classList.add('dark-mode');
-    else if (mode === 'device') updateDeviceAppearance();
-    if (save) localStorage.setItem('displayMode', mode);
+    const selectedMode = ['theme', 'light', 'dark', 'device'].includes(mode) ? mode : 'theme';
+    document.body.classList.remove('light-mode', 'dark-mode', 'device-dark');
+    if (selectedMode === 'light') document.body.classList.add('light-mode');
+    else if (selectedMode === 'dark') document.body.classList.add('dark-mode');
+    else if (selectedMode === 'device') updateDeviceAppearance();
+    const selector = document.getElementById('display-mode');
+    if (selector) selector.value = selectedMode;
+    if (save) localStorage.setItem('displayMode', selectedMode);
 }
 function updateDeviceAppearance() {
     const selector = document.getElementById('display-mode');
     if (selector?.value === 'device') document.body.classList.toggle('device-dark', Boolean(deviceColorScheme?.matches));
 }
-function setTextTheme(theme, save = true) {
-    document.body.classList.remove('text-serif', 'text-mono', 'text-rounded');
-    if (theme !== 'default') document.body.classList.add(`text-${theme}`);
-    if (save) localStorage.setItem('textTheme', theme);
+function setSiteTheme(theme, save = true) {
+    const selectedTheme = siteThemes.includes(theme) ? theme : 'bloxd';
+    document.documentElement.dataset.theme = selectedTheme;
+    const selector = document.getElementById('site-theme');
+    if (selector) selector.value = selectedTheme;
+    if (save) localStorage.setItem('siteTheme', selectedTheme);
 }
-function setBackgroundTheme(theme, save = true) {
-    document.body.classList.remove('background-slate', 'background-forest', 'background-dusk');
-    if (theme !== 'default') document.body.classList.add(`background-${theme}`);
-    if (save) localStorage.setItem('backgroundTheme', theme);
+function populateFontOptions() {
+    const selector = document.getElementById('site-font');
+    siteFonts.forEach(font => {
+        const option = document.createElement('option');
+        option.value = font;
+        option.textContent = font;
+        selector.appendChild(option);
+    });
+}
+function setSiteFont(font, save = true) {
+    const selectedFont = siteFonts.includes(font) ? font : 'Inter';
+    document.documentElement.style.setProperty('--font-family', `"${selectedFont}", sans-serif`);
+    const selector = document.getElementById('site-font');
+    if (selector) selector.value = selectedFont;
+    let stylesheet = document.getElementById('selected-google-font');
+    if (!stylesheet) {
+        stylesheet = document.createElement('link');
+        stylesheet.id = 'selected-google-font';
+        stylesheet.rel = 'stylesheet';
+        document.head.appendChild(stylesheet);
+    }
+    const fontUrl = new URL('https://fonts.googleapis.com/css2');
+    fontUrl.searchParams.set('family', selectedFont);
+    fontUrl.searchParams.set('display', 'swap');
+    stylesheet.href = fontUrl.toString();
+    if (save) localStorage.setItem('siteFont', selectedFont);
+}
+function showSettingsTab(tab, button) {
+    document.querySelectorAll('.settings-tab').forEach(element => {
+        const isSelected = element === button;
+        element.setAttribute('aria-selected', String(isSelected));
+        element.tabIndex = isSelected ? 0 : -1;
+    });
+    document.querySelectorAll('.settings-panel').forEach(panel => {
+        panel.hidden = panel.id !== `settings-panel-${tab}`;
+    });
 }
 function setAIRuntime(runtime) {
     preferredRuntime = ['auto', 'webgpu', 'cpu'].includes(runtime) ? runtime : 'auto';
@@ -135,15 +188,6 @@ function setAgentIcon(icon, save = true) {
         }
     });
     if (save) localStorage.setItem('agentIcon', icon);
-}
-function setTheme(color, buttonElement) {
-    document.documentElement.style.setProperty('--accent-color', color);
-    document.querySelectorAll('.theme-btn').forEach(button => button.classList.remove('active'));
-    buttonElement?.classList.add('active'); localStorage.setItem('accentColor', color);
-}
-function setThemeFromPreference(color) {
-    document.documentElement.style.setProperty('--accent-color', color);
-    document.querySelectorAll('.theme-btn').forEach(button => button.classList.toggle('active', (button.getAttribute('onclick') || '').includes(color)));
 }
 function switchMode(mode, navItem) {
     currentMode = mode;
