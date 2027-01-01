@@ -1,34 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="bloxd">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bloxd Agent Blue</title>
+    <link href="themes.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
         :root {
-            --bg-color: #f0f4f9;
-            --sidebar-bg: #e8eaed;
-            --surface-color: #ffffff;
-            --text-primary: #1f1f1f;
-            --text-secondary: #444746;
-            --accent-color: #0b57d0;
-            --border-color: #c7c7c7;
-            --border-radius-lg: 24px;
-            --border-radius-sm: 8px;
-            --input-bg: #f0f4f9;
             --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
-        body.dark-mode,
-        body.device-dark {
-            --bg-color: #131314;
-            --sidebar-bg: #1e1f22;
-            --surface-color: #1e1f22;
-            --text-primary: #e3e3e3;
-            --text-secondary: #c4c7c5;
-            --border-color: #444746;
-            --input-bg: #282a2c;
+        *,
+        *::before,
+        *::after {
+            border-radius: 0 !important;
         }
 
         * {
@@ -47,49 +33,47 @@
             transition: background-color 0.3s, color 0.3s;
         }
 
-        body.text-serif {
-            --font-family: Georgia, 'Times New Roman', serif;
+        body.show-grid .sidebar,
+        body.show-grid .main-content {
+            background-image:
+                linear-gradient(var(--bg-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+            background-size: 24px 24px;
         }
 
-        body.text-mono {
-            --font-family: 'Courier New', monospace;
+        body.compact-layout .sidebar {
+            padding: 12px 8px;
         }
 
-        body.text-rounded {
-            --font-family: 'Trebuchet MS', Arial, sans-serif;
+        body.compact-layout .nav-item,
+        body.compact-layout .action-btn {
+            padding-top: 8px;
+            padding-bottom: 8px;
         }
 
-        body.background-slate {
-            --bg-color: #e8edf5;
-            --sidebar-bg: #dce3ee;
-            --surface-color: #f7f9fc;
-            --input-bg: #e8edf5;
+        body.compact-layout .chat-header {
+            padding-top: 14px;
+            padding-bottom: 14px;
         }
 
-        body.background-forest {
-            --bg-color: #e8f1ea;
-            --sidebar-bg: #d8e6dc;
-            --surface-color: #f7fbf8;
-            --input-bg: #e8f1ea;
+        body.compact-layout .chat-history {
+            padding-top: 18px;
+            padding-bottom: 18px;
+            gap: 12px;
         }
 
-        body.background-dusk {
-            --bg-color: #f2eaf5;
-            --sidebar-bg: #e8dced;
-            --surface-color: #fbf7fc;
-            --input-bg: #f2eaf5;
+        body.compact-layout .input-area {
+            padding-top: 12px;
+            padding-bottom: 12px;
         }
 
-        body.dark-mode.background-slate,
-        body.device-dark.background-slate,
-        body.dark-mode.background-forest,
-        body.device-dark.background-forest,
-        body.dark-mode.background-dusk,
-        body.device-dark.background-dusk {
-            --bg-color: #131314;
-            --sidebar-bg: #1e1f22;
-            --surface-color: #1e1f22;
-            --input-bg: #282a2c;
+        body.reduced-motion *,
+        body.reduced-motion *::before,
+        body.reduced-motion *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
         }
 
         .sidebar {
@@ -222,8 +206,7 @@
             flex-direction: column;
             position: relative;
             background-color: var(--surface-color);
-            border-radius: var(--border-radius-lg) 0 0 var(--border-radius-lg);
-            margin: 10px 0;
+            border-left: 1px solid var(--border-color);
             box-shadow: -2px 0 10px rgba(0, 0, 0, 0.05);
             transition: background-color 0.3s;
         }
@@ -232,7 +215,7 @@
             padding: 20px 30px;
             font-size: 1.5rem;
             font-weight: 500;
-            border-bottom: 1px solid var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
             color: var(--text-primary);
         }
 
@@ -248,7 +231,7 @@
         .message {
             max-width: 85%;
             padding: 15px 20px;
-            border-radius: var(--border-radius-lg);
+            border-radius: 0;
             line-height: 1.5;
             overflow-wrap: anywhere;
         }
@@ -257,7 +240,6 @@
             align-self: flex-end;
             background-color: var(--input-bg);
             color: var(--text-primary);
-            border-bottom-right-radius: 4px;
         }
 
         .message.agent {
@@ -307,14 +289,14 @@
         .input-area {
             padding: 20px 30px;
             background: var(--surface-color);
-            border-radius: 0 0 0 var(--border-radius-lg);
+            border-top: 1px solid var(--border-color);
         }
 
         .input-box {
             display: flex;
             gap: 4px;
             background-color: var(--input-bg);
-            border-radius: var(--border-radius-lg);
+            border-radius: 0;
             padding: 10px 14px;
             align-items: center;
             min-width: 0;
@@ -510,7 +492,9 @@
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.3);
+            -webkit-backdrop-filter: blur(8px);
+            backdrop-filter: blur(8px);
             z-index: 2000;
             justify-content: center;
             align-items: center;
@@ -519,50 +503,106 @@
 
         .modal-content {
             background: var(--surface-color);
-            padding: 30px;
-            border-radius: var(--border-radius-lg);
-            width: min(420px, 100%);
-            max-height: 90vh;
-            overflow-y: auto;
+            border: 1px solid var(--border);
+            width: min(510px, 100%);
+            max-height: min(90vh, 780px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             color: var(--text-primary);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 30px var(--shadow);
         }
 
         .modal-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            min-height: 70px;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
             font-size: 1.2rem;
             font-weight: 600;
         }
 
+        .modal-header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .modal-header-title i {
+            color: var(--primary);
+        }
+
         .modal-close {
-            background: none;
-            border: none;
-            color: var(--text-secondary);
-            font-size: 1.2rem;
+            width: 38px;
+            height: 38px;
+            border: 1px solid var(--border);
+            background: var(--secondary);
+            color: var(--text);
+            font-size: 1rem;
             cursor: pointer;
-            padding: 6px;
+        }
+
+        .modal-close:hover,
+        .settings-done:hover {
+            filter: brightness(1.08);
+        }
+
+        .settings-tabs {
+            display: flex;
+            flex-shrink: 0;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .settings-tab {
+            padding: 14px 16px 12px;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -1px;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.92rem;
+            cursor: pointer;
+        }
+
+        .settings-tab[aria-selected="true"] {
+            border-bottom-color: var(--primary);
+            color: var(--text);
+            font-weight: 650;
+        }
+
+        .settings-panel {
+            padding: 22px 24px;
+            overflow-y: auto;
+        }
+
+        .settings-panel[hidden] {
+            display: none;
         }
 
         .setting-group {
-            margin-bottom: 18px;
+            margin-bottom: 24px;
         }
 
         .setting-group label {
             display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
         }
 
         .beta-badge {
             display: inline-block;
             margin-left: 6px;
             padding: 2px 7px;
-            border-radius: 999px;
-            background: #fff2b2;
-            color: #704d00;
+            background: var(--warning);
+            color: var(--primary-text);
             font-size: 0.68rem;
             font-weight: 750;
             letter-spacing: 0.04em;
@@ -577,23 +617,129 @@
 
         .setting-select {
             width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--control-border);
+            background: var(--control-bg);
+            color: var(--text);
+            font-size: 0.9rem;
         }
 
-        .theme-options {
-            display: flex;
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 10px;
         }
 
-        .theme-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 2px solid transparent;
+        .theme-choice {
+            display: flex;
+            min-width: 0;
+            min-height: 42px;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 1px solid var(--control-border);
+            background: var(--control-bg);
+            color: var(--text);
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: left;
             cursor: pointer;
         }
 
-        .theme-btn.active {
-            border-color: var(--text-primary);
+        .theme-choice:hover {
+            background: var(--control-hover);
+        }
+
+        .theme-choice[aria-pressed="true"] {
+            outline: 2px solid var(--primary);
+            outline-offset: 1px;
+        }
+
+        .theme-swatch {
+            width: 14px;
+            height: 14px;
+            flex: 0 0 14px;
+            border: 1px solid rgba(255, 255, 255, 0.45);
+        }
+
+        .font-search {
+            margin-bottom: 8px;
+        }
+
+        .font-count {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--muted);
+            font-size: 0.76rem;
+        }
+
+        .setting-preference {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 64px;
+            margin-bottom: 10px;
+            padding: 12px;
+            border: 1px solid var(--control-border);
+            background: var(--control-bg);
+            cursor: pointer;
+        }
+
+        .setting-preference:hover {
+            background: var(--control-hover);
+        }
+
+        .setting-preference-copy {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .setting-preference-copy strong {
+            font-size: 0.85rem;
+        }
+
+        .setting-preference-copy small {
+            color: var(--muted);
+            font-size: 0.75rem;
+        }
+
+        .setting-preference input {
+            width: 18px;
+            height: 18px;
+            flex: 0 0 auto;
+            accent-color: var(--primary);
+        }
+
+        .settings-footer {
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 24px;
+            border-top: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .settings-reset {
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .settings-done {
+            min-width: 78px;
+            min-height: 42px;
+            border: 0;
+            padding: 9px 18px;
+            background: var(--button);
+            color: var(--button-text);
+            font-weight: 700;
+            cursor: pointer;
         }
 
         .typing-indicator {
@@ -606,6 +752,54 @@
         .recording {
             color: #c62828 !important;
             background: rgba(198, 40, 40, 0.12) !important;
+        }
+
+        #main-chat .message,
+        #main-chat .message-attachment img,
+        #main-chat .input-box,
+        #main-chat .input-box button,
+        #main-chat .model-trigger,
+        #main-chat .model-menu,
+        #main-chat .model-option,
+        #main-chat .model-trigger-icon,
+        #main-chat .model-option-icon,
+        #main-chat .model-option-badge {
+            border-radius: 0 !important;
+        }
+
+        @media (max-width: 520px) {
+            .modal-header {
+                min-height: 58px;
+                padding: 12px 16px;
+            }
+
+            .settings-tabs {
+                padding: 0 10px;
+            }
+
+            .settings-tab {
+                flex: 1;
+                padding-right: 8px;
+                padding-left: 8px;
+            }
+
+            .settings-panel {
+                padding: 18px 16px;
+            }
+
+            .settings-footer {
+                padding: 12px 16px;
+            }
+
+            .theme-grid {
+                gap: 7px;
+            }
+
+            .theme-choice {
+                gap: 6px;
+                padding: 8px;
+                font-size: 0.74rem;
+            }
         }
 
         @media (max-width: 760px) {
@@ -804,72 +998,82 @@
     <div class="modal-overlay" id="settings-modal">
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="settings-title">
             <div class="modal-header">
-                <span id="settings-title">Visual Settings</span>
+                <span class="modal-header-title" id="settings-title"><i class="fa-solid fa-sliders"></i> Settings</span>
                 <button class="modal-close" onclick="closeSettings()" aria-label="Close settings">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="setting-group">
-                <label for="ai-runtime">AI Runtime <span class="beta-badge">BETA</span></label>
-                <select class="setting-select" id="ai-runtime" onchange="setAIRuntime(this.value)">
-                    <option value="auto">Automatic (recommended)</option>
-                    <option value="cpu">CPU fallback</option>
-                    <option value="webgpu">WebGPU (Beta)</option>
-                </select>
-                <p class="setting-help">
-                    Automatic uses WebGPU when available and switches to CPU if it fails. CPU fallback works without WebGPU but may be slower.
-                    WebGPU is experimental and has not been tested by the project owner.
-                </p>
+            <div class="settings-tabs" role="tablist" aria-label="Settings categories">
+                <button class="settings-tab" id="settings-tab-theme" type="button" role="tab" tabindex="0" aria-controls="settings-panel-theme" aria-selected="true" onclick="showSettingsTab('theme', this)">Theme</button>
+                <button class="settings-tab" id="settings-tab-ai" type="button" role="tab" tabindex="-1" aria-controls="settings-panel-ai" aria-selected="false" onclick="showSettingsTab('ai', this)">AI</button>
+                <button class="settings-tab" id="settings-tab-general" type="button" role="tab" tabindex="-1" aria-controls="settings-panel-general" aria-selected="false" onclick="showSettingsTab('general', this)">General</button>
             </div>
 
-            <div class="setting-group">
-                <label for="display-mode">Appearance</label>
-                <select class="setting-select" id="display-mode" onchange="setDisplayMode(this.value)">
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                    <option value="device">Device</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label for="text-theme">Text Theme</label>
-                <select class="setting-select" id="text-theme" onchange="setTextTheme(this.value)">
-                    <option value="default">Default</option>
-                    <option value="serif">Serif</option>
-                    <option value="mono">Monospace</option>
-                    <option value="rounded">Rounded</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label for="background-theme">Background Color Theme</label>
-                <select class="setting-select" id="background-theme" onchange="setBackgroundTheme(this.value)">
-                    <option value="default">Default</option>
-                    <option value="slate">Slate</option>
-                    <option value="forest">Forest</option>
-                    <option value="dusk">Dusk</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label for="agent-icon-select">Agent Icon</label>
-                <select class="setting-select" id="agent-icon-select" onchange="setAgentIcon(this.value)">
-                    <option value="robot">Robot</option>
-                    <option value="computer">Computer</option>
-                    <option value="logo">Logo</option>
-                </select>
-            </div>
-
-            <div class="setting-group">
-                <label>Accent Color</label>
-                <div class="theme-options">
-                    <button class="theme-btn active" style="background-color:#0b57d0" onclick="setTheme('#0b57d0', this)" aria-label="Blue accent"></button>
-                    <button class="theme-btn" style="background-color:#8e24aa" onclick="setTheme('#8e24aa', this)" aria-label="Purple accent"></button>
-                    <button class="theme-btn" style="background-color:#2e7d32" onclick="setTheme('#2e7d32', this)" aria-label="Emerald accent"></button>
-                    <button class="theme-btn" style="background-color:#c62828" onclick="setTheme('#c62828', this)" aria-label="Red accent"></button>
-                    <button class="theme-btn" style="background-color:#000000" onclick="setTheme('#000000', this)" aria-label="Black accent"></button>
+            <section class="settings-panel" id="settings-panel-theme" role="tabpanel" aria-labelledby="settings-tab-theme" tabindex="0">
+                <div class="setting-group">
+                    <label>Theme</label>
+                    <div class="theme-grid" role="group" aria-label="Choose a color theme">
+                        <button class="theme-choice" type="button" data-theme-choice="bloxd" aria-pressed="true" onclick="setSiteTheme('bloxd')"><span class="theme-swatch swatch-bloxd"></span>Bloxd</button>
+                        <button class="theme-choice" type="button" data-theme-choice="bloxdhub" aria-pressed="false" onclick="setSiteTheme('bloxdhub')"><span class="theme-swatch swatch-bloxdhub"></span>BloxdHub</button>
+                        <button class="theme-choice" type="button" data-theme-choice="crimson" aria-pressed="false" onclick="setSiteTheme('crimson')"><span class="theme-swatch swatch-crimson"></span>Crimson</button>
+                        <button class="theme-choice" type="button" data-theme-choice="emerald" aria-pressed="false" onclick="setSiteTheme('emerald')"><span class="theme-swatch swatch-emerald"></span>Emerald</button>
+                        <button class="theme-choice" type="button" data-theme-choice="amethyst" aria-pressed="false" onclick="setSiteTheme('amethyst')"><span class="theme-swatch swatch-amethyst"></span>Amethyst</button>
+                        <button class="theme-choice" type="button" data-theme-choice="sunset" aria-pressed="false" onclick="setSiteTheme('sunset')"><span class="theme-swatch swatch-sunset"></span>Sunset</button>
+                    </div>
                 </div>
+                <div class="setting-group">
+                    <label for="font-search">Interface Font</label>
+                    <input class="setting-select font-search" id="font-search" type="search" placeholder="Search 100 fonts..." oninput="filterSiteFonts(this.value)">
+                    <small class="font-count" id="font-count" aria-live="polite">100 of 100 fonts available</small>
+                    <select class="setting-select" id="site-font" onchange="setSiteFont(this.value)"></select>
+                </div>
+            </section>
+
+            <section class="settings-panel" id="settings-panel-ai" role="tabpanel" aria-labelledby="settings-tab-ai" tabindex="0" hidden>
+                <div class="setting-group">
+                    <label for="ai-runtime">AI Runtime <span class="beta-badge">BETA</span></label>
+                    <select class="setting-select" id="ai-runtime" onchange="setAIRuntime(this.value)">
+                        <option value="auto">Automatic (recommended)</option>
+                        <option value="cpu">CPU fallback</option>
+                        <option value="webgpu">WebGPU (Beta)</option>
+                    </select>
+                    <p class="setting-help">
+                        Automatic uses WebGPU when available and switches to CPU if it fails. CPU fallback works without WebGPU but may be slower.
+                        WebGPU is experimental and has not been tested by the project owner.
+                    </p>
+                </div>
+            </section>
+
+            <section class="settings-panel" id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general" tabindex="0" hidden>
+                <div class="setting-group">
+                    <label>Preferences</label>
+                    <label class="setting-preference" for="show-grid">
+                        <span class="setting-preference-copy"><strong>Show Voxel Grid Background</strong><small>Display the subtle blocky backdrop grid</small></span>
+                        <input id="show-grid" type="checkbox" onchange="setPreference('showGrid', this.checked)">
+                    </label>
+                    <label class="setting-preference" for="compact-layout">
+                        <span class="setting-preference-copy"><strong>Compact Layout</strong><small>Tighter spacing across chat and panels</small></span>
+                        <input id="compact-layout" type="checkbox" onchange="setPreference('compactLayout', this.checked)">
+                    </label>
+                    <label class="setting-preference" for="reduced-motion">
+                        <span class="setting-preference-copy"><strong>Reduced Motion</strong><small>Disable transitions and animations</small></span>
+                        <input id="reduced-motion" type="checkbox" onchange="setPreference('reducedMotion', this.checked)">
+                    </label>
+                </div>
+                <div class="setting-group">
+                    <label for="agent-icon-select">Agent Icon</label>
+                    <select class="setting-select" id="agent-icon-select" onchange="setAgentIcon(this.value)">
+                        <option value="robot">Robot</option>
+                        <option value="computer">Computer</option>
+                        <option value="logo">Logo</option>
+                    </select>
+                </div>
+            </section>
+
+            <div class="settings-footer">
+                <button class="settings-reset" type="button" onclick="resetSettings()">Reset defaults</button>
+                <button class="settings-done" type="button" onclick="closeSettings()">Done</button>
             </div>
         </div>
     </div>
