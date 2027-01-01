@@ -402,6 +402,24 @@
             max-width: 150px;
         }
 
+        .ai-status {
+            padding: 8px 12px 0;
+            color: var(--text-secondary);
+            font-size: 0.76rem;
+            min-height: 1.7rem;
+        }
+        .ai-status[data-state="loading"] { color: var(--accent-color); }
+        .ai-status[data-state="warning"],
+        .ai-status[data-state="error"] { color: #b42318; }
+        .ai-disclosure {
+            display: block;
+            padding: 0 12px;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            line-height: 1.4;
+        }
+        .ai-disclosure a { color: var(--accent-color); }
+
         .coding-env {
             display: none;
             width: 100%;
@@ -702,7 +720,7 @@
                 </button>
                 <div class="model-control">
                     <img class="model-image" id="model-image" src="standard-model.png" alt="Standard model" onerror="this.style.display='none'">
-                    <select class="model-select" id="model-select" aria-label="Select model" onchange="selectModel(this.value)">
+                    <select class="model-select" id="model-select" aria-label="Select response profile" onchange="selectModel(this.value)">
                         <option value="standard">Standard</option>
                         <option value="model-2">Model 2 (Work in progress)</option>
                         <option value="model-3">Model 3 (Work in progress)</option>
@@ -712,6 +730,14 @@
                     <i class="fa-solid fa-paper-plane"></i>
                 </button>
             </div>
+            <div id="ai-status" class="ai-status" role="status" aria-live="polite">
+                Local AI · first message downloads the model to this browser. WebGPU is required.
+            </div>
+            <small class="ai-disclosure">
+                Powered by <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener noreferrer">WebLLM</a>
+                and <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct" target="_blank" rel="noopener noreferrer">SmolLM2</a>.
+                Chat inference runs on this device (WebGPU, about 376 MB of GPU memory); non-English translation uses MyMemory.
+            </small>
         </div>
     </main>
 

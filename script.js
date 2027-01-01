@@ -1,11 +1,12 @@
 let currentMode = 'general';
 let currentLangCode = 'en';
-let trainingData = {};
+let knowledgeNotes = {};
 let grammarData = {};
 let selectedModel = 'carbon';
 let attachedFile = null;
 let recognition = null;
 let deviceColorScheme = null;
+let inferenceQueue = Promise.resolve();
 
 const languages = [
     { code: 'en', name: 'English', flag: '🇺🇸' }, { code: 'es', name: 'Spanish', flag: '🇪🇸' },
@@ -17,17 +18,18 @@ const languages = [
     { code: 'pt-BR', name: 'Portuguese (Brazil)', flag: '🇧🇷' }
 ];
 
-// Model definitions are deliberately data-driven: connect an inference adapter and
-// model-specific endpoint here when a hosted AI backend is added. The current app is
-// static/browser-based, so active profiles share the local training corpus.
+// These are response profiles for one local model, not separate foundation models.
 const modelSettings = {
-    carbon: { name: 'Carbon', description: 'Balanced · Default', icon: 'fa-cube', notes: './TRAINING_NOTES.json', strategy: 'balanced', available: true },
-    xenon: { name: 'Xenon', description: 'More deliberate · Longer thinking', icon: 'fa-brain', notes: './TRAINING_NOTES.json', strategy: 'thorough', available: true },
-    hydrogen: { name: 'Hydrogen', description: 'Quick answers · Fastest', icon: 'fa-bolt', notes: './TRAINING_NOTES.json', strategy: 'fast', available: true },
+    carbon: { name: 'Carbon', description: 'Balanced · Local AI', icon: 'fa-cube', notes: './TRAINING_NOTES.json', temperature: 0.7, maxTokens: 512, available: true },
+    xenon: { name: 'Xenon', description: 'More detailed · Local AI', icon: 'fa-brain', notes: './TRAINING_NOTES.json', temperature: 0.65, maxTokens: 768, available: true },
+    hydrogen: { name: 'Hydrogen', description: 'Concise · Local AI', icon: 'fa-bolt', notes: './TRAINING_NOTES.json', temperature: 0.55, maxTokens: 256, available: true },
     neon: { name: 'Neon', description: 'Work in progress', icon: 'fa-wand-magic-sparkles', notes: null, strategy: 'unavailable', available: false }
 };
 
 const legacyModelIds = { standard: 'carbon', 'model-2': 'xenon', 'model-3': 'hydrogen' };
+const LOCAL_MODEL_ID = 'SmolLM2-360M-Instruct-q4f16_1-MLC';
+const WEBLLM_MODULE_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.89';
+let localEnginePromise = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     populateLanguages();
@@ -38,6 +40,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadKnowledgeBases();
     const saved = localStorage.getItem('selectedModel') || 'carbon';
     selectModel(legacyModelIds[saved] || saved, false);
+    setAIStatus(window.navigator.gpu ? 'Ready · local model loads on first message' : 'WebGPU unavailable · this device may not run the local model', window.navigator.gpu ? 'ready' : 'warning');
 });
 
 async function loadKnowledgeBases() {
@@ -45,7 +48,7 @@ async function loadKnowledgeBases() {
         const response = await fetch('./ENGLISH_AND_GRAMMAR.json');
         if (response.ok) grammarData = await response.json();
     } catch (error) { console.warn('English and grammar notes could not be loaded.', error); }
-    trainingData = await loadModelNotes('carbon') || {};
+    knowledgeNotes = await loadModelNotes('carbon') || {};
 }
 
 async function loadModelNotes(model) {
@@ -178,7 +181,7 @@ function setupModelPicker() {
     `;
     document.head.appendChild(style);
     select.innerHTML = Object.keys(modelSettings).map(id => `<option value="${id}" ${modelSettings[id].available ? '' : 'disabled'}>${modelSettings[id].name}${modelSettings[id].available ? '' : ' (Work in progress)'}</option>`).join('');
-    const picker = document.createElement('div'); picker.className = 'model-picker'; picker.innerHTML = `<button type="button" class="model-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="model-trigger-icon"><i class="fa-solid fa-cube"></i></span><span class="model-trigger-copy"><span class="model-trigger-name">Carbon</span><span class="model-trigger-description">Balanced · Default</span></span><i class="fa-solid fa-chevron-up model-trigger-chevron"></i></button><div class="model-menu" role="listbox" aria-label="Choose an AI model"></div>`;
+    const picker = document.createElement('div'); picker.className = 'model-picker'; picker.innerHTML = `<button type="button" class="model-trigger" aria-haspopup="listbox" aria-expanded="false"><span class="model-trigger-icon"><i class="fa-solid fa-cube"></i></span><span class="model-trigger-copy"><span class="model-trigger-name">Carbon</span><span class="model-trigger-description">Balanced · Local AI</span></span><i class="fa-solid fa-chevron-up model-trigger-chevron"></i></button><div class="model-menu" role="listbox" aria-label="Choose a response profile"></div>`;
     select.after(picker);
     const menu = picker.querySelector('.model-menu');
     Object.entries(modelSettings).forEach(([id, model]) => {
@@ -244,8 +247,9 @@ async function sendMessage() {
     const input = document.getElementById('user-input'); const text = input.value.trim(); if (!text && !attachedFile) return;
     const file = attachedFile; let messageText = text;
     if (file && !file.type.startsWith('image/')) messageText += `${messageText ? '\n\n' : ''}${file.name}:\n${await file.text()}`;
+    if (file?.type.startsWith('image/')) messageText += `${messageText ? '\n\n' : ''}[Image attached: ${file.name}. The local text model cannot inspect image contents.]`;
     appendUserMessage(messageText, file); input.value = ''; clearAttachment(); showTypingIndicator('main');
-    setTimeout(() => generateResponse(messageText, 'main'), selectedModel === 'hydrogen' ? 100 : 350);
+    generateResponse('main');
 }
 function appendUserMessage(text, file) {
     const history = document.getElementById('chat-history'); const message = document.createElement('div'); message.className = 'message user'; message.textContent = text || file?.name || '';
@@ -255,7 +259,7 @@ function appendUserMessage(text, file) {
 }
 function sendCodeMessage() {
     const input = document.getElementById('code-user-input'); const text = input.value.trim(); if (!text) return;
-    appendRawMessage('user', text, 'code'); input.value = ''; showTypingIndicator('code'); setTimeout(() => generateResponse(text, 'code'), selectedModel === 'hydrogen' ? 100 : 350);
+    appendRawMessage('user', text, 'code'); input.value = ''; showTypingIndicator('code'); generateResponse('code');
 }
 function getAgentIconMarkup() {
     const icon = localStorage.getItem('agentIcon') || 'robot';
@@ -285,12 +289,6 @@ function showTypingIndicator(target) {
     indicator.className = 'message agent typing-indicator'; indicator.textContent = `${modelSettings[selectedModel].name} is thinking…`; history.appendChild(indicator); history.scrollTop = history.scrollHeight;
 }
 
-function findTrainingEntry(notes, query, target) {
-    const entries = (notes?.submissions || []).filter(entry => target !== 'code' || entry.category === 'Coding');
-    const ranked = entries.map((entry, order) => ({ entry, order, score: (entry.keywords || []).reduce((total, word) => total + (query.includes(String(word).toLowerCase()) ? String(word).length + 1 : 0), 0) }))
-        .filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.order - b.order);
-    return ranked[0]?.entry || null;
-}
 function applyWritingNotes(text) {
     let result = String(text || '').replace(/[ \t]+/g, ' ').replace(/ {2,}/g, ' ').replace(/\s+([,.;!?])/g, '$1').replace(/([.!?])([A-Za-z])/g, '$1 $2').trim();
     const rules = grammarData?.language_rules || {};
@@ -298,31 +296,143 @@ function applyWritingNotes(text) {
     if (rules.punctuation?.spacing === 'Single space after periods') result = result.replace(/\. {2,}/g, '. ');
     return result;
 }
-function buildModelContext() {
+function buildModelContext(mode = currentMode) {
     const identity = grammarData?.system_identity || {}; const rules = grammarData?.language_rules || {}; const tone = grammarData?.tone_guidelines || {};
-    return [identity.persona, identity.core_directive, `Use ${rules.primary_language || 'clear English'} with ${rules.grammar_strictness || 'careful'} grammar and ${rules.vocabulary_complexity || 'clear'} vocabulary.`, ...(rules.syntax_preferences || []), rules.punctuation?.oxford_comma ? 'Use the Oxford comma.' : '', tone[currentMode] || tone.general].filter(Boolean).join(' ');
+    return [identity.persona, identity.core_directive, `Use ${rules.primary_language || 'clear English'} with ${rules.grammar_strictness || 'careful'} grammar and ${rules.vocabulary_complexity || 'clear'} vocabulary.`, ...(rules.syntax_preferences || []), rules.punctuation?.oxford_comma ? 'Use the Oxford comma.' : '', tone[`${mode}_mode`] || tone[mode] || tone.general].filter(Boolean).join(' ');
 }
-async function generateResponse(userText, target) {
-    const query = String(userText || '').toLowerCase(); let response = '';
-    const notes = selectedModel === 'carbon' && target === 'code' ? trainingData : await loadModelNotes(selectedModel);
-    if (!notes) response = grammarData?.error_handling?.missing_knowledge || 'The selected model’s training notes are not available yet.';
-    else if (target === 'code') {
-        const match = findTrainingEntry(notes, query, 'code');
-        response = match ? `Here is what I found in my documentation:\n\n${match.content}` : 'I can help with the Bloxd.io Code API. Ask about health, spawning, callbacks, or messages, or check the [Official Code API](https://github.com/Bloxdy/code-api).';
-    } else if (currentMode === 'general') {
-        const match = findTrainingEntry(notes, query, 'main');
-        response = match ? match.content : (grammarData?.error_handling?.missing_knowledge || 'My training data lacks specifics on this matter; however, based on standard Bloxd.io heuristics, check the current game mode and server rules before acting.');
-    } else if (currentMode === 'constructor') {
-        response = `Drafting post…\n\n**Title: ${userText}**\n\nHey Bloxd community! Here is a guide to ${userText}. Share your best tips and experiences in the comments!\n\n#Bloxd #Gameplay`;
-    } else if (currentMode === 'analyzer') {
-        const words = String(userText).trim().split(/\s+/).filter(Boolean).length;
-        response = `**Draft review**\n- **Clarity:** ${words < 8 ? 'Add context so readers understand your main point.' : 'Your draft communicates a topic; consider making the main point explicit.'}\n- **Engagement:** End with a specific question to invite replies.\n- **English and grammar:** ${grammarData?.language_rules?.grammar_strictness || 'Careful'} grammar guidance is enabled; review spelling, punctuation, and sentence flow.`;
+function setAIStatus(message, state = 'ready') {
+    const status = document.getElementById('ai-status');
+    if (!status) return;
+    status.textContent = message;
+    status.dataset.state = state;
+}
+async function getLocalEngine() {
+    if (!navigator.gpu) throw new Error('WebGPU is not available. Try a recent Chrome or Edge browser on a device with WebGPU enabled.');
+    if (!localEnginePromise) {
+        localEnginePromise = (async () => {
+            setAIStatus('Loading local AI engine…', 'loading');
+            const { CreateMLCEngine } = await import(WEBLLM_MODULE_URL);
+            return CreateMLCEngine(LOCAL_MODEL_ID, {
+                initProgressCallback: progress => {
+                    const fraction = Number(progress?.progress);
+                    const label = Number.isFinite(fraction) && fraction > 0
+                        ? `Preparing local AI · ${Math.round(fraction * 100)}%`
+                        : (progress?.text || 'Preparing local AI model…');
+                    setAIStatus(label, 'loading');
+                }
+            });
+        })().catch(error => {
+            localEnginePromise = null;
+            throw error;
+        });
     }
-    // Build context from the supplied notes for future inference adapters, and apply
-    // deterministic cleanup to retrieved/generated text before optional translation.
-    void buildModelContext();
-    response = applyWritingNotes(response);
-    await translateAndAppend(response, 'agent', target);
+    return localEnginePromise;
+}
+function getRelevantKnowledge(userText, target, notes) {
+    const entries = (notes?.submissions || []).filter(entry => target === 'code' ? entry.category === 'Coding' : entry.category !== 'Coding');
+    const terms = String(userText).toLowerCase().match(/[a-z0-9_]{3,}/g) || [];
+    const ranked = entries.map((entry, order) => {
+        const searchable = [...(entry.keywords || []), entry.category, entry.content].join(' ').toLowerCase();
+        const score = terms.reduce((sum, term) => sum + (searchable.includes(term) ? term.length : 0), 0);
+        return { entry, order, score };
+    }).filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.order - b.order);
+    return ranked.slice(0, 4).map(({ entry }) => {
+        const links = Array.isArray(entry.links) ? `\nSources: ${entry.links.join(' ')}` : '';
+        return `[${entry.category}]\n${entry.content}${links}`;
+    });
+}
+function getConversationMessages(target) {
+    const history = document.getElementById(target === 'main' ? 'chat-history' : 'code-chat-history');
+    return [...(history?.querySelectorAll('.message.user, .message.agent') || [])]
+        .filter(element => !element.classList.contains('typing-indicator'))
+        .slice(-6)
+        .map(element => {
+            const role = element.classList.contains('user') ? 'user' : 'assistant';
+            const text = role === 'assistant' ? (element.querySelector(':scope > div')?.textContent || '') : element.textContent;
+            const content = text.trim();
+            return { role, content: content.length > 1200 ? `${content.slice(0, 1200)}\n[Earlier content shortened to fit the local model.]` : content };
+        })
+        .filter(message => message.content);
+}
+function buildSystemPrompt(target, notes, conversation, mode) {
+    const modeGuidance = target === 'code'
+        ? 'You are the Bloxd.io coding assistant. Help design, explain, and debug JavaScript for the Bloxd Code API. Do not invent API names. If the supplied notes do not establish an API detail, say so and direct the user to https://github.com/Bloxdy/code-api.'
+        : mode === 'constructor'
+            ? 'Help the user create a useful, engaging BloxdHub post. Ask for missing details when needed; write a complete draft tailored to the topic rather than a generic template.'
+            : mode === 'analyzer'
+                ? 'Analyze the user’s submitted draft. Give specific, evidence-based feedback on clarity, structure, tone, and grammar, then suggest concrete revisions without replacing the author’s intent.'
+                : 'Answer the user directly. Explain your reasoning clearly, ask a focused clarifying question when essential information is missing, and be honest about uncertainty.';
+    const relevantKnowledge = getRelevantKnowledge(conversation.at(-1)?.content || '', target, notes);
+    const languageRules = buildModelContext(mode);
+    const knowledgeContext = relevantKnowledge.length
+        ? `\n\nRelevant project notes (may be incomplete or outdated; do not present uncertain details as verified facts):\n${relevantKnowledge.join('\n\n')}`
+        : '';
+    return `${languageRules}\n${modeGuidance}\nWrite your answer in English; the interface handles translation into the selected language. You are running locally in a small model; prioritize accuracy over confidence.${knowledgeContext}`;
+}
+function createStreamingMessage(target) {
+    const history = document.getElementById(target === 'main' ? 'chat-history' : 'code-chat-history');
+    history.querySelector('.typing-indicator')?.remove();
+    const message = document.createElement('div');
+    message.className = 'message agent';
+    message.innerHTML = target === 'code'
+        ? '<i class="fa-solid fa-robot agent-icon" style="color:#4af626"></i>'
+        : getAgentIconMarkup();
+    const content = document.createElement('div');
+    message.appendChild(content);
+    history.appendChild(message);
+    history.scrollTop = history.scrollHeight;
+    return { content, history };
+}
+function generateResponse(target) {
+    const conversation = getConversationMessages(target);
+    const mode = currentMode;
+    const profileId = selectedModel;
+    const editorCode = target === 'code' ? (document.querySelector('.code-editor')?.value.trim() || '') : '';
+    const request = inferenceQueue.then(() => runInference(target, conversation, mode, profileId, editorCode));
+    inferenceQueue = request.catch(error => console.error('Queued local AI response failed:', error));
+    return request;
+}
+async function runInference(target, conversation, mode, profileId, editorCode) {
+    try {
+        const notes = knowledgeNotes;
+        const engine = await getLocalEngine();
+        const conversationMessages = conversation.map(message => ({ ...message }));
+        const latestMessage = conversationMessages.at(-1);
+        if (editorCode && latestMessage) {
+            const codeContext = editorCode.length > 4000
+                ? `${editorCode.slice(0, 4000)}\n// [Remaining editor content omitted to fit the local model.]`
+                : editorCode;
+            latestMessage.content += `\n\nCurrent code editor contents:\n\`\`\`javascript\n${codeContext}\n\`\`\``;
+        }
+        const messages = [
+            { role: 'system', content: buildSystemPrompt(target, notes, conversation, mode) },
+            ...conversationMessages
+        ];
+        const profile = modelSettings[profileId] || modelSettings.carbon;
+        setAIStatus(`${profile.name} is generating locally…`, 'loading');
+        const stream = await engine.chat.completions.create({
+            messages,
+            temperature: profile.temperature,
+            max_tokens: profile.maxTokens,
+            stream: true
+        });
+        const { content, history } = createStreamingMessage(target);
+        let response = '';
+        for await (const chunk of stream) {
+            response += chunk.choices?.[0]?.delta?.content || '';
+            content.innerHTML = formatMessageText(applyWritingNotes(response));
+            history.scrollTop = history.scrollHeight;
+        }
+        response = response.trim();
+        if (!response) throw new Error('The local model returned an empty response.');
+        setAIStatus('Ready · running locally in your browser', 'ready');
+        content.innerHTML = formatMessageText(await translateText(applyWritingNotes(response), currentLangCode));
+    } catch (error) {
+        console.error('Local AI inference failed:', error);
+        const explanation = error instanceof Error ? error.message : 'Unknown model error';
+        setAIStatus('Local AI could not respond · check WebGPU and network access', 'error');
+        await translateAndAppend(`I couldn't start the local AI model. ${explanation} The model downloads on first use, so check your connection and try again.`, 'agent', target);
+    }
 }
 
 window.addEventListener('click', event => {
