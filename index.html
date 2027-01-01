@@ -172,6 +172,9 @@
             color: var(--text-primary);
             transition: background-color 0.2s;
         }
+        a.action-btn {
+            text-decoration: none;
+        }
 
         .action-btn:hover {
             background-color: var(--bg-color);
@@ -553,6 +556,25 @@
             font-weight: 500;
         }
 
+        .beta-badge {
+            display: inline-block;
+            margin-left: 6px;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: #fff2b2;
+            color: #704d00;
+            font-size: 0.68rem;
+            font-weight: 750;
+            letter-spacing: 0.04em;
+            vertical-align: middle;
+        }
+        .setting-help {
+            margin-top: 7px;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
         .setting-select {
             width: 100%;
         }
@@ -688,6 +710,9 @@
             <button class="action-btn" onclick="openSettings()">
                 <i class="fa-solid fa-gear"></i><span>Settings</span>
             </button>
+            <a class="action-btn" href="credits.html">
+                <i class="fa-solid fa-award"></i><span>Credits</span>
+            </a>
         </div>
     </aside>
 
@@ -731,7 +756,7 @@
                 </button>
             </div>
             <div id="ai-status" class="ai-status" role="status" aria-live="polite">
-                Local AI · first message downloads the model to this browser. WebGPU is required.
+                Local AI · first message downloads a model. Automatic mode prefers WebGPU and falls back to CPU.
             </div>
             <small class="ai-disclosure">
                 Powered by <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener noreferrer">WebLLM</a>
@@ -783,6 +808,19 @@
                 <button class="modal-close" onclick="closeSettings()" aria-label="Close settings">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
+            </div>
+
+            <div class="setting-group">
+                <label for="ai-runtime">AI Runtime <span class="beta-badge">BETA</span></label>
+                <select class="setting-select" id="ai-runtime" onchange="setAIRuntime(this.value)">
+                    <option value="auto">Automatic (recommended)</option>
+                    <option value="cpu">CPU fallback</option>
+                    <option value="webgpu">WebGPU (Beta)</option>
+                </select>
+                <p class="setting-help">
+                    Automatic uses WebGPU when available and switches to CPU if it fails. CPU fallback works without WebGPU but may be slower.
+                    WebGPU is experimental and has not been tested by the project owner.
+                </p>
             </div>
 
             <div class="setting-group">

@@ -4,11 +4,13 @@ Bloxd Agent Blue is a static web chat app that runs a real, compact language mod
 
 ## Local AI
 
-- Inference uses [WebLLM](https://github.com/mlc-ai/web-llm) and the `SmolLM2-360M-Instruct-q4f16_1-MLC` model.
-- The first message downloads the runtime and model weights. The browser caches the model for later visits.
-- A browser with WebGPU and about 376 MB of available GPU memory is required. If the device does not support it, the app explains that instead of returning a scripted answer.
+- Automatic mode uses [WebLLM](https://github.com/mlc-ai/web-llm) and the `SmolLM2-360M-Instruct-q4f16_1-MLC` model when WebGPU is available, then falls back to CPU inference if WebGPU is missing or fails.
+- The CPU fallback uses [Transformers.js](https://github.com/huggingface/transformers.js) with `onnx-community/SmolLM2-135M-Instruct-ONNX` quantized to q4 and runs through WASM.
+- The first use downloads the selected runtime and model weights. The browser caches model files for later use. CPU generation works without WebGPU but is slower.
+- WebGPU can be forced from Settings; it is marked Beta and may not work on every browser/device.
 - Carbon, Xenon, and Hydrogen are response profiles—balanced, detailed, and concise—using the same underlying model.
 - `TRAINING_NOTES.json` is a small retrieval corpus supplied to the model as context. It does not train or update the model weights.
+- To add reference material, append an object to `TRAINING_NOTES.json`'s `submissions` array with a unique `id`, `category`, `keywords` array, and `content`; optional `links` are shown as sources. Use the `Coding` category for notes intended for the coding agent. Keep the JSON valid.
 - Chat inference runs on the device. When another language is selected, generated text is sent to MyMemory for translation.
 
 ## Run locally
@@ -27,5 +29,8 @@ Then visit `http://localhost:8000`. The deployed site is https://808-en.github.i
 - `script.js` — Browser model setup, chat context, retrieval, and UI behavior.
 - `TRAINING_NOTES.json` — Reference notes retrieved and included in model prompts.
 - `ENGLISH_AND_GRAMMAR.json` — Assistant instructions and language preferences.
+- `credits.html` — Credits page scaffold with empty acknowledgement slots.
 
 The coding assistant also receives the current editor contents with the user's question (up to 4,000 characters) so it can reason about and suggest changes to the code on screen.
+
+Type `///Knowledge` into either chat to print the full loaded `TRAINING_NOTES.json` and `ENGLISH_AND_GRAMMAR.json`. These are reference files provided as prompt context, not data the model learned by changing its weights.

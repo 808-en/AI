@@ -7,6 +7,7 @@ let attachedFile = null;
 let recognition = null;
 let deviceColorScheme = null;
 let inferenceQueue = Promise.resolve();
+let preferredRuntime = 'auto';
 
 const languages = [
     { code: 'en', name: 'English', flag: '🇺🇸' }, { code: 'es', name: 'Spanish', flag: '🇪🇸' },
@@ -29,7 +30,10 @@ const modelSettings = {
 const legacyModelIds = { standard: 'carbon', 'model-2': 'xenon', 'model-3': 'hydrogen' };
 const LOCAL_MODEL_ID = 'SmolLM2-360M-Instruct-q4f16_1-MLC';
 const WEBLLM_MODULE_URL = 'https://esm.run/@mlc-ai/web-llm@0.2.89';
+const CPU_MODEL_ID = 'onnx-community/SmolLM2-135M-Instruct-ONNX';
+const TRANSFORMERS_MODULE_URL = 'https://esm.run/@huggingface/transformers@3.7.2';
 let localEnginePromise = null;
+let cpuPipelinePromise = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
     populateLanguages();
@@ -40,7 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadKnowledgeBases();
     const saved = localStorage.getItem('selectedModel') || 'carbon';
     selectModel(legacyModelIds[saved] || saved, false);
-    setAIStatus(window.navigator.gpu ? 'Ready · local model loads on first message' : 'WebGPU unavailable · this device may not run the local model', window.navigator.gpu ? 'ready' : 'warning');
+    updateRuntimeStatus();
 });
 
 async function loadKnowledgeBases() {
@@ -66,10 +70,13 @@ function initializePreferences() {
     const backgroundTheme = localStorage.getItem('backgroundTheme') || 'default';
     const agentIcon = localStorage.getItem('agentIcon') || 'robot';
     const accentColor = localStorage.getItem('accentColor') || '#0b57d0';
+    const savedRuntime = localStorage.getItem('aiRuntime');
+    preferredRuntime = ['auto', 'webgpu', 'cpu'].includes(savedRuntime) ? savedRuntime : 'auto';
     document.getElementById('display-mode').value = displayMode;
     document.getElementById('text-theme').value = textTheme;
     document.getElementById('background-theme').value = backgroundTheme;
     document.getElementById('agent-icon-select').value = agentIcon;
+    document.getElementById('ai-runtime').value = preferredRuntime;
     setDisplayMode(displayMode, false);
     setTextTheme(textTheme, false);
     setBackgroundTheme(backgroundTheme, false);
@@ -97,6 +104,24 @@ function setBackgroundTheme(theme, save = true) {
     document.body.classList.remove('background-slate', 'background-forest', 'background-dusk');
     if (theme !== 'default') document.body.classList.add(`background-${theme}`);
     if (save) localStorage.setItem('backgroundTheme', theme);
+}
+function setAIRuntime(runtime) {
+    preferredRuntime = ['auto', 'webgpu', 'cpu'].includes(runtime) ? runtime : 'auto';
+    localStorage.setItem('aiRuntime', preferredRuntime);
+    updateRuntimeStatus();
+}
+function updateRuntimeStatus() {
+    if (preferredRuntime === 'webgpu' && !navigator.gpu) {
+        setAIStatus('WebGPU is not available here. Choose Automatic or CPU fallback in Settings.', 'warning');
+    } else if (preferredRuntime === 'cpu') {
+        setAIStatus('CPU fallback selected · model loads on first message', 'ready');
+    } else if (preferredRuntime === 'webgpu') {
+        setAIStatus('WebGPU Beta selected · model loads on first message', 'warning');
+    } else if (navigator.gpu) {
+        setAIStatus('Automatic · WebGPU when available, otherwise CPU fallback', 'ready');
+    } else {
+        setAIStatus('Automatic · using the CPU-compatible fallback', 'ready');
+    }
 }
 function setAgentIcon(icon, save = true) {
     document.querySelectorAll('[data-agent-icon]').forEach(element => {
@@ -248,7 +273,12 @@ async function sendMessage() {
     const file = attachedFile; let messageText = text;
     if (file && !file.type.startsWith('image/')) messageText += `${messageText ? '\n\n' : ''}${file.name}:\n${await file.text()}`;
     if (file?.type.startsWith('image/')) messageText += `${messageText ? '\n\n' : ''}[Image attached: ${file.name}. The local text model cannot inspect image contents.]`;
-    appendUserMessage(messageText, file); input.value = ''; clearAttachment(); showTypingIndicator('main');
+    appendUserMessage(messageText, file); input.value = ''; clearAttachment();
+    if (!file && isKnowledgeCommand(text)) {
+        appendKnowledgeDump('main');
+        return;
+    }
+    showTypingIndicator('main');
     generateResponse('main');
 }
 function appendUserMessage(text, file) {
@@ -259,7 +289,29 @@ function appendUserMessage(text, file) {
 }
 function sendCodeMessage() {
     const input = document.getElementById('code-user-input'); const text = input.value.trim(); if (!text) return;
-    appendRawMessage('user', text, 'code'); input.value = ''; showTypingIndicator('code'); generateResponse('code');
+    appendRawMessage('user', text, 'code'); input.value = '';
+    if (isKnowledgeCommand(text)) {
+        appendKnowledgeDump('code');
+        return;
+    }
+    showTypingIndicator('code'); generateResponse('code');
+}
+function isKnowledgeCommand(text) {
+    return String(text).trim().toLowerCase() === '///knowledge';
+}
+function appendKnowledgeDump(target) {
+    const noteEntries = knowledgeNotes?.submissions || [];
+    const response = [
+        `Loaded reference material — ${noteEntries.length} note entries.`,
+        'These files are retrieved as context; they are not model training or learned weights.',
+        '',
+        'TRAINING_NOTES.json',
+        JSON.stringify(knowledgeNotes, null, 2),
+        '',
+        'ENGLISH_AND_GRAMMAR.json',
+        JSON.stringify(grammarData, null, 2)
+    ].join('\n');
+    appendRawMessage('agent', response, target);
 }
 function getAgentIconMarkup() {
     const icon = localStorage.getItem('agentIcon') || 'robot';
@@ -328,6 +380,59 @@ async function getLocalEngine() {
     }
     return localEnginePromise;
 }
+async function getCpuPipeline() {
+    if (!cpuPipelinePromise) {
+        cpuPipelinePromise = (async () => {
+            setAIStatus('Loading CPU fallback model…', 'loading');
+            const { pipeline } = await import(TRANSFORMERS_MODULE_URL);
+            return pipeline('text-generation', CPU_MODEL_ID, {
+                dtype: 'q4',
+                progress_callback: progress => {
+                    const fraction = Number(progress?.progress);
+                    const label = Number.isFinite(fraction) && fraction > 0
+                        ? `Preparing CPU model · ${Math.round(fraction * 100)}%`
+                        : (progress?.file || progress?.status || 'Preparing CPU model…');
+                    setAIStatus(label, 'loading');
+                }
+            });
+        })().catch(error => {
+            cpuPipelinePromise = null;
+            throw error;
+        });
+    }
+    return cpuPipelinePromise;
+}
+async function getInferenceRuntime() {
+    if (preferredRuntime === 'cpu') return { type: 'cpu', pipeline: await getCpuPipeline() };
+    if (preferredRuntime === 'webgpu') {
+        return { type: 'webgpu', engine: await getLocalEngine() };
+    }
+    if (navigator.gpu) {
+        try {
+            return { type: 'webgpu', engine: await getLocalEngine() };
+        } catch (error) {
+            console.warn('WebGPU initialization failed; falling back to CPU inference.', error);
+            setAIStatus('WebGPU unavailable · switching to CPU fallback…', 'warning');
+        }
+    }
+    return { type: 'cpu', pipeline: await getCpuPipeline() };
+}
+async function generateWithCpu(pipeline, messages, profile) {
+    const result = await pipeline(messages, {
+        max_new_tokens: profile.maxTokens,
+        temperature: profile.temperature,
+        do_sample: profile.temperature > 0,
+        return_full_text: false
+    });
+    const generated = result?.[0]?.generated_text;
+    const content = Array.isArray(generated)
+        ? generated.filter(message => message.role === 'assistant').at(-1)?.content
+        : generated;
+    if (typeof content !== 'string' || !content.trim()) {
+        throw new Error('The CPU model returned an empty response.');
+    }
+    return content.trim();
+}
 function getRelevantKnowledge(userText, target, notes) {
     const entries = (notes?.submissions || []).filter(entry => target === 'code' ? entry.category === 'Coding' : entry.category !== 'Coding');
     const terms = String(userText).toLowerCase().match(/[a-z0-9_]{3,}/g) || [];
@@ -381,7 +486,32 @@ function createStreamingMessage(target) {
     message.appendChild(content);
     history.appendChild(message);
     history.scrollTop = history.scrollHeight;
-    return { content, history };
+    return { content, history, message };
+}
+async function generateWithWebGpu(engine, messages, profile, target) {
+    const stream = await engine.chat.completions.create({
+        messages,
+        temperature: profile.temperature,
+        max_tokens: profile.maxTokens,
+        stream: true
+    });
+    const { content, history, message } = createStreamingMessage(target);
+    let response = '';
+    try {
+        for await (const chunk of stream) {
+            response += chunk.choices?.[0]?.delta?.content || '';
+            content.innerHTML = formatMessageText(applyWritingNotes(response));
+            history.scrollTop = history.scrollHeight;
+        }
+    } catch (error) {
+        message.remove();
+        throw error;
+    }
+    if (!response.trim()) {
+        message.remove();
+        throw new Error('The WebGPU model returned an empty response.');
+    }
+    content.innerHTML = formatMessageText(await translateText(applyWritingNotes(response.trim()), currentLangCode));
 }
 function generateResponse(target) {
     const conversation = getConversationMessages(target);
@@ -395,7 +525,6 @@ function generateResponse(target) {
 async function runInference(target, conversation, mode, profileId, editorCode) {
     try {
         const notes = knowledgeNotes;
-        const engine = await getLocalEngine();
         const conversationMessages = conversation.map(message => ({ ...message }));
         const latestMessage = conversationMessages.at(-1);
         if (editorCode && latestMessage) {
@@ -410,27 +539,29 @@ async function runInference(target, conversation, mode, profileId, editorCode) {
         ];
         const profile = modelSettings[profileId] || modelSettings.carbon;
         setAIStatus(`${profile.name} is generating locally…`, 'loading');
-        const stream = await engine.chat.completions.create({
-            messages,
-            temperature: profile.temperature,
-            max_tokens: profile.maxTokens,
-            stream: true
-        });
-        const { content, history } = createStreamingMessage(target);
-        let response = '';
-        for await (const chunk of stream) {
-            response += chunk.choices?.[0]?.delta?.content || '';
-            content.innerHTML = formatMessageText(applyWritingNotes(response));
-            history.scrollTop = history.scrollHeight;
+        const runtime = await getInferenceRuntime();
+        if (runtime.type === 'webgpu') {
+            try {
+                await generateWithWebGpu(runtime.engine, messages, profile, target);
+                setAIStatus('Ready · running locally with WebGPU', 'ready');
+            } catch (error) {
+                if (preferredRuntime !== 'auto') throw error;
+                console.warn('WebGPU generation failed; falling back to CPU inference.', error);
+                setAIStatus('WebGPU failed · switching to CPU fallback…', 'warning');
+                const cpuPipeline = await getCpuPipeline();
+                const response = await generateWithCpu(cpuPipeline, messages, profile);
+                await translateAndAppend(applyWritingNotes(response), 'agent', target);
+                setAIStatus('Ready · running locally on CPU', 'ready');
+            }
+        } else {
+            const response = await generateWithCpu(runtime.pipeline, messages, profile);
+            await translateAndAppend(applyWritingNotes(response), 'agent', target);
+            setAIStatus('Ready · running locally on CPU', 'ready');
         }
-        response = response.trim();
-        if (!response) throw new Error('The local model returned an empty response.');
-        setAIStatus('Ready · running locally in your browser', 'ready');
-        content.innerHTML = formatMessageText(await translateText(applyWritingNotes(response), currentLangCode));
     } catch (error) {
         console.error('Local AI inference failed:', error);
         const explanation = error instanceof Error ? error.message : 'Unknown model error';
-        setAIStatus('Local AI could not respond · check WebGPU and network access', 'error');
+        setAIStatus('Local AI could not respond · check browser support and network access', 'error');
         await translateAndAppend(`I couldn't start the local AI model. ${explanation} The model downloads on first use, so check your connection and try again.`, 'agent', target);
     }
 }
