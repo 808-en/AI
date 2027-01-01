@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bloxd Agent Blue</title>
+    <title>Bloxd.AI</title>
     <link href="themes.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -228,6 +228,93 @@
             gap: 20px;
         }
 
+        .welcome-screen {
+            display: none;
+        }
+
+        .main-content.welcome-mode .chat-history {
+            position: absolute;
+            inset: 0;
+            display: block;
+            padding: 0;
+            overflow: visible;
+            pointer-events: none;
+        }
+
+        .main-content.welcome-mode .input-area {
+            position: absolute;
+            z-index: 2;
+            top: 42%;
+            left: 50%;
+            width: min(820px, calc(100% - 48px));
+            padding: 0;
+            border: 0;
+            background: transparent;
+            transform: translate(-50%, -50%);
+        }
+
+        .main-content.welcome-mode .welcome-screen {
+            position: absolute;
+            top: calc(42% + 92px);
+            left: 50%;
+            display: block;
+            width: min(820px, calc(100% - 48px));
+            color: var(--text-primary);
+            text-align: center;
+            transform: translateX(-50%);
+        }
+
+        .welcome-screen h2 {
+            margin-bottom: 8px;
+            font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+            font-weight: 600;
+        }
+
+        .welcome-brand {
+            margin-bottom: 10px;
+        }
+
+        .welcome-brand .agent-icon {
+            font-size: 2rem;
+        }
+
+        .welcome-brand .agent-icon-image {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto;
+        }
+
+        .welcome-screen p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .suggested-prompts {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            pointer-events: auto;
+        }
+
+        .suggested-prompt {
+            min-width: 0;
+            padding: 10px 12px;
+            border: 1px solid var(--border-color);
+            background: var(--surface-color);
+            color: var(--text-primary);
+            font-size: 0.82rem;
+            text-align: left;
+            cursor: pointer;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .suggested-prompt:hover,
+        .suggested-prompt:focus-visible {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px var(--glow);
+        }
+
         .message {
             max-width: 85%;
             padding: 15px 20px;
@@ -388,6 +475,9 @@
         }
 
         .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
             padding: 8px 12px 0;
             color: var(--text-secondary);
             font-size: 0.76rem;
@@ -396,6 +486,16 @@
         .ai-status[data-state="loading"] { color: var(--accent-color); }
         .ai-status[data-state="warning"],
         .ai-status[data-state="error"] { color: #b42318; }
+        .ai-state-animation,
+        .typing-animation {
+            width: 24px;
+            height: 24px;
+            flex: 0 0 auto;
+            object-fit: contain;
+        }
+        .typing-indicator {
+            align-items: center;
+        }
         .ai-disclosure {
             display: block;
             padding: 0 12px;
@@ -756,7 +856,6 @@
 
         #main-chat .message,
         #main-chat .message-attachment img,
-        #main-chat .input-box,
         #main-chat .input-box button,
         #main-chat .model-trigger,
         #main-chat .model-menu,
@@ -765,6 +864,11 @@
         #main-chat .model-option-icon,
         #main-chat .model-option-badge {
             border-radius: 0 !important;
+        }
+
+        #main-chat .input-box {
+            border-radius: 14px !important;
+            box-shadow: 0 0 18px 2px var(--glow);
         }
 
         @media (max-width: 520px) {
@@ -799,6 +903,25 @@
                 gap: 6px;
                 padding: 8px;
                 font-size: 0.74rem;
+            }
+
+            .main-content.welcome-mode .input-area {
+                top: 38%;
+                width: calc(100% - 24px);
+            }
+
+            .main-content.welcome-mode .welcome-screen {
+                top: calc(38% + 96px);
+                width: calc(100% - 24px);
+            }
+
+            .suggested-prompts {
+                gap: 6px;
+            }
+
+            .suggested-prompt {
+                padding: 8px;
+                font-size: 0.75rem;
             }
         }
 
@@ -873,7 +996,7 @@
 <body>
     <aside class="sidebar">
         <div class="brand">
-            <i class="fa-solid fa-cube"></i><span>Bloxd Agent Blue</span>
+            <i class="fa-solid fa-cube"></i><span>Bloxd.AI</span>
         </div>
 
         <div class="nav-section">
@@ -912,12 +1035,13 @@
 
     <main class="main-content" id="main-chat">
         <div class="chat-header" id="chat-title">General Agent</div>
-        <div class="chat-history" id="chat-history">
-            <div class="message agent">
-                <i class="fa-solid fa-robot agent-icon" data-agent-icon></i>
-                <div id="welcome-msg">Hello! I am Bloxd Agent Blue. Ask me anything about Bloxd.io, survival strategies, or general mechanics!</div>
-            </div>
-        </div>
+        <div class="chat-history" id="chat-history"></div>
+        <section class="welcome-screen" id="welcome-screen" aria-label="Suggested prompts">
+            <div class="welcome-brand" id="welcome-brand"></div>
+            <h2>What can I help you with?</h2>
+            <p>Choose a prompt to start chatting with Bloxd.AI.</p>
+            <div class="suggested-prompts" id="suggested-prompts"></div>
+        </section>
         <div class="input-area">
             <div class="attachment-preview" id="attachment-preview">
                 <i class="fa-solid fa-paperclip"></i>
@@ -965,7 +1089,7 @@
         <div class="editor-container">
             <textarea class="code-editor" placeholder="Write your Bloxd.io JavaScript code here. Reference: https://github.com/Bloxdy/code-api"></textarea>
             <div class="terminal">
-                &gt; Bloxd Agent Blue Terminal Initialized...<br>
+                &gt; Bloxd.AI Terminal Initialized...<br>
                 &gt; API Connection: Ready<br>
                 &gt; Waiting for commands...<br>
             </div>

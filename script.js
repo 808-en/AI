@@ -9,6 +9,38 @@ let inferenceQueue = Promise.resolve();
 let preferredRuntime = 'auto';
 
 const siteThemes = ['bloxd', 'bloxdhub', 'crimson', 'emerald', 'amethyst', 'sunset'];
+const suggestedPromptBank = [
+    'Where can I find Moonstone Ore?',
+    'How many Diamonds do I need to craft a Diamond Chestplate?',
+    'What should I do first when starting a new survival world?',
+    'Which pickaxe do I need to mine Iron Ore?',
+    'How do I find Diamonds safely?',
+    'What is the fastest way to gather wood?',
+    'How do I make a reliable food source?',
+    'How far can water hydrate farmland?',
+    'What is a good starter base location?',
+    'How can I protect my items in survival?',
+    'How do I set my respawn point?',
+    'What materials should I bring before exploring a cave?',
+    'How can I prepare for a fight in survival PvP?',
+    'What is the best way to defend my bed in Bedwars?',
+    'When should I rush another base in Bedwars?',
+    'What should I spend Emeralds on in Bedwars?',
+    'How can my team protect the middle island?',
+    'What is a good strategy for defending a Bedwars base?',
+    'How do I get better at bridging in Bedwars?',
+    'When is it worth buying a Bedwars upgrade?',
+    'How do I make a simple automatic farm?',
+    'What should I build to organize my resources?',
+    'How can I make my base harder to raid?',
+    'What are some useful items to carry while exploring?',
+    'How do I plan a safe mining trip?',
+    'What should I craft after getting my first Iron?',
+    'How can I improve my early-game armor?',
+    'What is a good way to travel between distant bases?',
+    'How do I prepare for a long adventure?',
+    'Can you help me make a step-by-step survival plan?'
+];
 const siteFonts = [
     'ABeeZee', 'Alegreya', 'Alegreya Sans', 'Alfa Slab One', 'Archivo', 'Arimo', 'Asap', 'Assistant',
     'Barlow', 'Barlow Condensed', 'Bebas Neue', 'Bitter', 'Cabin', 'Cairo', 'Catamaran', 'Chakra Petch', 'Chivo',
@@ -57,6 +89,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     populateLanguages();
     populateFontOptions();
     initializePreferences();
+    renderWelcomeScreen();
     setupModelPicker();
     await loadKnowledgeBases();
     const saved = localStorage.getItem('selectedModel') || 'carbon';
@@ -84,7 +117,7 @@ async function loadModelNotes(model) {
 function initializePreferences() {
     const theme = localStorage.getItem('siteTheme') || 'bloxd';
     const font = localStorage.getItem('siteFont') || 'Inter';
-    const agentIcon = localStorage.getItem('agentIcon') || 'robot';
+    const agentIcon = localStorage.getItem('agentIcon') || 'logo';
     const savedRuntime = localStorage.getItem('aiRuntime');
     preferredRuntime = ['auto', 'webgpu', 'cpu'].includes(savedRuntime) ? savedRuntime : 'auto';
     document.getElementById('agent-icon-select').value = agentIcon;
@@ -159,11 +192,11 @@ function setPreference(preference, enabled) {
 function resetSettings() {
     ['siteTheme', 'siteFont', 'showGrid', 'compactLayout', 'reducedMotion', 'aiRuntime', 'agentIcon', 'displayMode', 'textTheme', 'backgroundTheme', 'accentColor'].forEach(key => localStorage.removeItem(key));
     document.getElementById('ai-runtime').value = 'auto';
-    document.getElementById('agent-icon-select').value = 'robot';
+    document.getElementById('agent-icon-select').value = 'logo';
     preferredRuntime = 'auto';
     setSiteTheme('bloxd');
     setSiteFont('Inter');
-    setAgentIcon('robot');
+    setAgentIcon('logo');
     ['showGrid', 'compactLayout', 'reducedMotion'].forEach(preference => {
         document.getElementById(preference.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)).checked = false;
         setPreference(preference, false);
@@ -202,11 +235,19 @@ function setAgentIcon(icon, save = true) {
     document.querySelectorAll('[data-agent-icon]').forEach(element => {
         if (icon === 'logo') {
             const image = document.createElement('img');
-            image.className = 'agent-icon-image'; image.dataset.agentIcon = ''; image.src = 'agent-icon.png'; image.alt = 'Agent logo';
+            image.className = 'agent-icon-image'; image.dataset.agentIcon = ''; image.src = 'logo.jpg'; image.alt = 'Bloxd.AI logo';
             image.onerror = () => { const fallback = document.createElement('i'); fallback.className = 'fa-solid fa-robot agent-icon'; fallback.dataset.agentIcon = ''; image.replaceWith(fallback); };
             element.replaceWith(image);
         } else {
-            element.removeAttribute('src'); element.className = `agent-icon fa-solid ${icon === 'computer' ? 'fa-computer' : 'fa-robot'}`;
+            const iconClass = `agent-icon fa-solid ${icon === 'computer' ? 'fa-computer' : 'fa-robot'}`;
+            if (element instanceof HTMLImageElement) {
+                const replacement = document.createElement('i');
+                replacement.className = iconClass;
+                replacement.dataset.agentIcon = '';
+                element.replaceWith(replacement);
+            } else {
+                element.className = iconClass;
+            }
         }
     });
     if (save) localStorage.setItem('agentIcon', icon);
@@ -218,12 +259,13 @@ function switchMode(mode, navItem) {
     const title = document.getElementById('chat-title'); const history = document.getElementById('chat-history'); const input = document.getElementById('user-input');
     history.innerHTML = '';
     const modes = {
-        general: ['General Agent', 'Hello! I am Bloxd Agent Blue. Ask me about Bloxd.io, survival strategies, or game mechanics!', 'Ask anything...'],
+        general: ['General Agent', 'Hello! I am Bloxd.AI. Ask me about Bloxd.io, survival strategies, or game mechanics!', 'Ask anything...'],
         constructor: ['BloxdHub Post Constructor', "I'm ready to help you construct an engaging BloxdHub post.", 'Topic for your post...'],
         analyzer: ['BloxdHub Post Analyzer', "Paste a draft of your BloxdHub post here, and I'll analyze it for engagement and clarity.", 'Paste draft here...']
     };
     const [heading, welcome, placeholder] = modes[mode] || modes.general;
-    title.innerText = heading; input.placeholder = placeholder; translateAndAppend(welcome, 'agent', 'main');
+    title.innerText = heading; input.placeholder = placeholder;
+    renderWelcomeScreen(welcome, mode === 'general');
 }
 function openCodingEnv() { document.getElementById('coding-env').style.display = 'flex'; }
 function closeCodingEnv() { document.getElementById('coding-env').style.display = 'none'; }
@@ -348,6 +390,7 @@ async function sendMessage() {
     generateResponse('main');
 }
 function appendUserMessage(text, file) {
+    clearWelcomeScreen();
     const history = document.getElementById('chat-history'); const message = document.createElement('div'); message.className = 'message user'; message.textContent = text || file?.name || '';
     if (file?.type.startsWith('image/')) { const attachment = document.createElement('div'); attachment.className = 'message-attachment'; const image = document.createElement('img'); image.src = URL.createObjectURL(file); image.alt = file.name; attachment.appendChild(image); message.appendChild(attachment); }
     else if (file) { const attachment = document.createElement('div'); attachment.className = 'message-attachment'; attachment.textContent = file.name; message.appendChild(attachment); }
@@ -380,10 +423,47 @@ function appendKnowledgeDump(target) {
     appendRawMessage('agent', response, target);
 }
 function getAgentIconMarkup() {
-    const icon = localStorage.getItem('agentIcon') || 'robot';
+    const icon = localStorage.getItem('agentIcon') || 'logo';
     if (icon === 'computer') return '<i class="fa-solid fa-computer agent-icon" data-agent-icon></i>';
-    if (icon === 'logo') return '<img class="agent-icon-image" data-agent-icon src="agent-icon.png" alt="Agent logo" onerror="this.outerHTML=\'<i class=&quot;fa-solid fa-robot agent-icon&quot; data-agent-icon></i>\'">';
+    if (icon === 'logo') return '<img class="agent-icon-image" data-agent-icon src="logo.jpg" alt="Bloxd.AI logo" onerror="this.outerHTML=\'<i class=&quot;fa-solid fa-robot agent-icon&quot; data-agent-icon></i>\'">';
     return '<i class="fa-solid fa-robot agent-icon" data-agent-icon></i>';
+}
+function renderWelcomeScreen(welcome = 'Ask me about Bloxd.io, survival strategies, or game mechanics!', showPrompts = true) {
+    const main = document.getElementById('main-chat');
+    const screen = document.getElementById('welcome-screen');
+    document.getElementById('welcome-brand').innerHTML = getAgentIconMarkup();
+    const heading = screen.querySelector('h2');
+    const description = screen.querySelector('p');
+    const promptContainer = document.getElementById('suggested-prompts');
+    const intro = welcome.replace(/^Hello! I am Bloxd\.AI\.\s*/i, '').trim();
+    heading.textContent = "Hello, I'm Bloxd.AI";
+    description.textContent = intro || 'Ask about Bloxd.io gameplay, crafting, or survival.';
+    promptContainer.replaceChildren();
+    if (showPrompts) {
+        const shuffled = [...suggestedPromptBank];
+        for (let index = shuffled.length - 1; index > 0; index--) {
+            const swapIndex = Math.floor(Math.random() * (index + 1));
+            [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+        }
+        shuffled.slice(0, 4).forEach(prompt => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'suggested-prompt';
+            button.textContent = prompt;
+            button.addEventListener('click', () => useSuggestedPrompt(prompt));
+            promptContainer.appendChild(button);
+        });
+    }
+    screen.hidden = false;
+    main.classList.add('welcome-mode');
+}
+function clearWelcomeScreen() {
+    document.getElementById('welcome-screen').hidden = true;
+    document.getElementById('main-chat').classList.remove('welcome-mode');
+}
+function useSuggestedPrompt(prompt) {
+    document.getElementById('user-input').value = prompt;
+    sendMessage();
 }
 function formatMessageText(text) {
     const safe = String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
@@ -395,6 +475,7 @@ async function translateAndAppend(englishText, sender, target) {
     appendRawMessage(sender, await translateText(englishText, currentLangCode), target);
 }
 function appendRawMessage(sender, text, target) {
+    if (target === 'main') clearWelcomeScreen();
     const history = document.getElementById(target === 'main' ? 'chat-history' : 'code-chat-history'); const message = document.createElement('div'); message.className = `message ${sender}`;
     if (sender === 'agent') {
         const icon = target === 'code' ? '<i class="fa-solid fa-robot agent-icon" style="color:#4af626"></i>' : getAgentIconMarkup();
@@ -404,7 +485,9 @@ function appendRawMessage(sender, text, target) {
 }
 function showTypingIndicator(target) {
     const history = document.getElementById(target === 'main' ? 'chat-history' : 'code-chat-history'); const indicator = document.createElement('div');
-    indicator.className = 'message agent typing-indicator'; indicator.textContent = `${modelSettings[selectedModel].name} is thinking…`; history.appendChild(indicator); history.scrollTop = history.scrollHeight;
+    indicator.className = 'message agent typing-indicator';
+    indicator.innerHTML = `<img class="typing-animation" src="thinking.gif" alt="" onerror="this.hidden=true"><span>${modelSettings[selectedModel].name} is thinking…</span>`;
+    history.appendChild(indicator); history.scrollTop = history.scrollHeight;
 }
 
 function applyWritingNotes(text) {
@@ -421,7 +504,18 @@ function buildModelContext(mode = currentMode) {
 function setAIStatus(message, state = 'ready') {
     const status = document.getElementById('ai-status');
     if (!status) return;
-    status.textContent = message;
+    status.replaceChildren();
+    if (state === 'loading') {
+        const animation = document.createElement('img');
+        animation.className = 'ai-state-animation';
+        animation.src = /generating locally/i.test(message) ? 'thinking.gif' : 'loading.gif';
+        animation.alt = '';
+        animation.onerror = () => { animation.hidden = true; };
+        status.appendChild(animation);
+    }
+    const text = document.createElement('span');
+    text.textContent = message;
+    status.appendChild(text);
     status.dataset.state = state;
 }
 async function getLocalEngine() {
