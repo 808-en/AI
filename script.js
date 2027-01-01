@@ -5,7 +5,6 @@ let grammarData = {};
 let selectedModel = 'carbon';
 let attachedFile = null;
 let recognition = null;
-let deviceColorScheme = null;
 let inferenceQueue = Promise.resolve();
 let preferredRuntime = 'auto';
 
@@ -57,8 +56,6 @@ let cpuPipelinePromise = null;
 document.addEventListener('DOMContentLoaded', async () => {
     populateLanguages();
     populateFontOptions();
-    deviceColorScheme = window.matchMedia('(prefers-color-scheme: dark)');
-    deviceColorScheme.addEventListener?.('change', updateDeviceAppearance);
     initializePreferences();
     setupModelPicker();
     await loadKnowledgeBases();
@@ -85,40 +82,28 @@ async function loadModelNotes(model) {
 }
 
 function initializePreferences() {
-    const displayMode = localStorage.getItem('displayMode') || 'theme';
     const theme = localStorage.getItem('siteTheme') || 'bloxd';
     const font = localStorage.getItem('siteFont') || 'Inter';
     const agentIcon = localStorage.getItem('agentIcon') || 'robot';
     const savedRuntime = localStorage.getItem('aiRuntime');
     preferredRuntime = ['auto', 'webgpu', 'cpu'].includes(savedRuntime) ? savedRuntime : 'auto';
-    document.getElementById('display-mode').value = displayMode;
     document.getElementById('agent-icon-select').value = agentIcon;
     document.getElementById('ai-runtime').value = preferredRuntime;
-    setDisplayMode(displayMode, false);
     setSiteTheme(theme, false);
     setSiteFont(font, false);
     setAgentIcon(agentIcon, false);
-}
-
-function setDisplayMode(mode, save = true) {
-    const selectedMode = ['theme', 'light', 'dark', 'device'].includes(mode) ? mode : 'theme';
-    document.body.classList.remove('light-mode', 'dark-mode', 'device-dark');
-    if (selectedMode === 'light') document.body.classList.add('light-mode');
-    else if (selectedMode === 'dark') document.body.classList.add('dark-mode');
-    else if (selectedMode === 'device') updateDeviceAppearance();
-    const selector = document.getElementById('display-mode');
-    if (selector) selector.value = selectedMode;
-    if (save) localStorage.setItem('displayMode', selectedMode);
-}
-function updateDeviceAppearance() {
-    const selector = document.getElementById('display-mode');
-    if (selector?.value === 'device') document.body.classList.toggle('device-dark', Boolean(deviceColorScheme?.matches));
+    ['showGrid', 'compactLayout', 'reducedMotion'].forEach(preference => {
+        const enabled = localStorage.getItem(preference) === 'true';
+        document.getElementById(preference.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)).checked = enabled;
+        document.body.classList.toggle(preference.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`), enabled);
+    });
 }
 function setSiteTheme(theme, save = true) {
     const selectedTheme = siteThemes.includes(theme) ? theme : 'bloxd';
     document.documentElement.dataset.theme = selectedTheme;
-    const selector = document.getElementById('site-theme');
-    if (selector) selector.value = selectedTheme;
+    document.querySelectorAll('[data-theme-choice]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === selectedTheme));
+    });
     if (save) localStorage.setItem('siteTheme', selectedTheme);
 }
 function populateFontOptions() {
@@ -135,6 +120,9 @@ function setSiteFont(font, save = true) {
     document.documentElement.style.setProperty('--font-family', `"${selectedFont}", sans-serif`);
     const selector = document.getElementById('site-font');
     if (selector) selector.value = selectedFont;
+    document.getElementById('font-search').value = '';
+    filterSiteFonts('');
+    selector.style.fontFamily = `"${selectedFont}", sans-serif`;
     let stylesheet = document.getElementById('selected-google-font');
     if (!stylesheet) {
         stylesheet = document.createElement('link');
@@ -146,7 +134,41 @@ function setSiteFont(font, save = true) {
     fontUrl.searchParams.set('family', selectedFont);
     fontUrl.searchParams.set('display', 'swap');
     stylesheet.href = fontUrl.toString();
+    document.getElementById('font-search').style.fontFamily = `"${selectedFont}", sans-serif`;
     if (save) localStorage.setItem('siteFont', selectedFont);
+}
+function filterSiteFonts(query) {
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    const options = Array.from(document.getElementById('site-font').options);
+    const matchingOptions = options.filter(option => {
+        const matches = option.textContent.toLocaleLowerCase().includes(normalizedQuery);
+        option.hidden = !matches;
+        return matches;
+    });
+    document.getElementById('font-count').textContent = `${matchingOptions.length} of ${siteFonts.length} fonts available`;
+    const selector = document.getElementById('site-font');
+    if (matchingOptions.length && !matchingOptions.some(option => option.value === selector.value)) {
+        selector.value = matchingOptions[0].value;
+    }
+}
+function setPreference(preference, enabled) {
+    const className = preference.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`);
+    document.body.classList.toggle(className, enabled);
+    localStorage.setItem(preference, String(enabled));
+}
+function resetSettings() {
+    ['siteTheme', 'siteFont', 'showGrid', 'compactLayout', 'reducedMotion', 'aiRuntime', 'agentIcon', 'displayMode', 'textTheme', 'backgroundTheme', 'accentColor'].forEach(key => localStorage.removeItem(key));
+    document.getElementById('ai-runtime').value = 'auto';
+    document.getElementById('agent-icon-select').value = 'robot';
+    preferredRuntime = 'auto';
+    setSiteTheme('bloxd');
+    setSiteFont('Inter');
+    setAgentIcon('robot');
+    ['showGrid', 'compactLayout', 'reducedMotion'].forEach(preference => {
+        document.getElementById(preference.replace(/[A-Z]/g, match => `-${match.toLowerCase()}`)).checked = false;
+        setPreference(preference, false);
+    });
+    updateRuntimeStatus();
 }
 function showSettingsTab(tab, button) {
     document.querySelectorAll('.settings-tab').forEach(element => {

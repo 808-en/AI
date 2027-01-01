@@ -33,6 +33,6 @@ Then visit `http://localhost:8000`. The deployed site is https://808-en.github.i
 - `credits.html` — Credits page scaffold with empty acknowledgement slots.
 
 The coding assistant also receives the current editor contents with the user's question (up to 4,000 characters) so it can reason about and suggest changes to the code on screen.
-Settings includes Theme, AI, and General tabs; the Theme tab offers six color palettes and 100 selectable Google Fonts.
+Settings includes Theme, AI, and General tabs; the Theme tab offers six color palettes and 100 searchable Google Fonts. General preferences include the voxel grid background, compact layout, and reduced motion.
 
 Type `///Knowledge` into either chat to print the full loaded `TRAINING_NOTES.json` and `ENGLISH_AND_GRAMMAR.json`. These are reference files provided as prompt context, not data the model learned by changing its weights.

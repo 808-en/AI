@@ -41,9 +41,9 @@ html[data-theme="bloxd"] {
   --control-bg: #313b54;
   --control-border: #404c6b;
   --control-hover: #394461;
-  --card-radius: 0.75rem;
-  --control-radius: 0.5rem;
-  --button-radius: 0.5rem;
+  --card-radius: 0;
+  --control-radius: 0;
+  --button-radius: 0;
   --surface-blur: 8px;
 }
 
@@ -78,9 +78,9 @@ html[data-theme="bloxdhub"] {
   --control-bg: #232a3a;
   --control-border: #323c52;
   --control-hover: #262e40;
-  --card-radius: 0.65rem;
-  --control-radius: 0.45rem;
-  --button-radius: 0.4rem;
+  --card-radius: 0;
+  --control-radius: 0;
+  --button-radius: 0;
   --surface-blur: 12px;
 }
 
@@ -115,9 +115,9 @@ html[data-theme="crimson"] {
   --control-bg: #3a242b;
   --control-border: #593540;
   --control-hover: #422830;
-  --card-radius: 0.6rem;
-  --control-radius: 0.35rem;
-  --button-radius: 0.35rem;
+  --card-radius: 0;
+  --control-radius: 0;
+  --button-radius: 0;
   --surface-blur: 6px;
 }
 
@@ -152,9 +152,9 @@ html[data-theme="emerald"] {
   --control-bg: #1e3b30;
   --control-border: #2e5949;
   --control-hover: #224236;
-  --card-radius: 1rem;
-  --control-radius: 0.6rem;
-  --button-radius: 999px;
+  --card-radius: 0;
+  --control-radius: 0;
+  --button-radius: 0;
   --surface-blur: 10px;
 }
 
@@ -189,9 +189,9 @@ html[data-theme="amethyst"] {
   --control-bg: #312747;
   --control-border: #4c3d6e;
   --control-hover: #392e52;
-  --card-radius: 1.1rem;
-  --control-radius: 0.75rem;
-  --button-radius: 0.75rem;
+  --card-radius: 0;
+  --control-radius: 0;
+  --button-radius: 0;
   --surface-blur: 14px;
 }
 
@@ -226,9 +226,9 @@ html[data-theme="sunset"] {
   --control-bg: #3d2a20;
   --control-border: #614130;
   --control-hover: #4a3327;
-  --card-radius: 0.9rem;
-  --control-radius: 0.65rem;
-  --button-radius: 0.65rem;
+  --card-radius: 0;
+  --control-radius: 0;
+  --button-radius: 0;
   --surface-blur: 9px;
 }
 
@@ -246,7 +246,7 @@ html[data-theme] {
 .swatch {
   width: 14px;
   height: 14px;
-  border-radius: 4px;
+  border-radius: 0;
   border: 1px solid rgba(255, 255, 255, 0.4);
   flex-shrink: 0;
 }
