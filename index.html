@@ -51,51 +51,53 @@
     <main class="main-content" id="main-chat">
         <div class="chat-header" id="chat-title">General Agent</div>
         <div class="chat-history" id="chat-history"></div>
-        <section class="welcome-screen" id="welcome-screen" aria-label="Suggested prompts">
-            <div class="welcome-brand" id="welcome-brand"></div>
-            <h2>What can I help you with?</h2>
-            <p>Choose a prompt to start chatting with Bloxd.AI.</p>
-            <div class="suggested-prompts" id="suggested-prompts"></div>
-        </section>
-        <div class="input-area">
-            <div class="attachment-preview" id="attachment-preview">
-                <i class="fa-solid fa-paperclip"></i>
-                <span id="attachment-name"></span>
-                <button type="button" onclick="clearAttachment()" aria-label="Remove attachment">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-            <div class="input-box">
-                <div class="input-tool">
-                    <input class="file-input" id="attachment-input" type="file" accept="image/*,.txt,.csv" onchange="handleAttachment(event)">
-                    <button type="button" onclick="document.getElementById('attachment-input').click()" aria-label="Attach one image, text file, or CSV file">
-                        <i class="fa-solid fa-paperclip"></i>
+        <div class="welcome-composer" id="welcome-composer">
+            <section class="welcome-screen" id="welcome-screen" aria-label="Suggested prompts">
+                <div class="welcome-brand" id="welcome-brand"></div>
+                <h2>What can I help you with?</h2>
+                <p>Choose a prompt to start chatting with Bloxd.AI.</p>
+                <div class="suggested-prompts" id="suggested-prompts"></div>
+            </section>
+            <div class="input-area">
+                <div class="attachment-preview" id="attachment-preview">
+                    <i class="fa-solid fa-paperclip"></i>
+                    <span id="attachment-name"></span>
+                    <button type="button" onclick="clearAttachment()" aria-label="Remove attachment">
+                        <i class="fa-solid fa-xmark"></i>
                     </button>
                 </div>
-                <input type="text" id="user-input" placeholder="Ask anything..." onkeydown="handleKeyPress(event)">
-                <button type="button" id="microphone-button" onclick="toggleDictation()" aria-label="Start voice dictation">
-                    <i class="fa-solid fa-microphone"></i>
-                </button>
-                <div class="model-control">
-                    <img class="model-image" id="model-image" src="standard-model.png" alt="Standard model" onerror="this.style.display='none'">
-                    <select class="model-select" id="model-select" aria-label="Select response profile" onchange="selectModel(this.value)">
-                        <option value="standard">Standard</option>
-                        <option value="model-2">Model 2 (Work in progress)</option>
-                        <option value="model-3">Model 3 (Work in progress)</option>
-                    </select>
+                <div class="input-box">
+                    <div class="input-tool">
+                        <input class="file-input" id="attachment-input" type="file" accept="image/*,.txt,.csv" onchange="handleAttachment(event)">
+                        <button type="button" onclick="document.getElementById('attachment-input').click()" aria-label="Attach one image, text file, or CSV file">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                    </div>
+                    <input type="text" id="user-input" placeholder="Ask anything..." onkeydown="handleKeyPress(event)">
+                    <button type="button" id="microphone-button" onclick="toggleDictation()" aria-label="Start voice dictation">
+                        <i class="fa-solid fa-microphone"></i>
+                    </button>
+                    <div class="model-control">
+                        <img class="model-image" id="model-image" src="standard-model.png" alt="Standard model" onerror="this.style.display='none'">
+                        <select class="model-select" id="model-select" aria-label="Select response profile" onchange="selectModel(this.value)">
+                            <option value="standard">Standard</option>
+                            <option value="model-2">Model 2 (Work in progress)</option>
+                            <option value="model-3">Model 3 (Work in progress)</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="sendMessage()" aria-label="Send message">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
                 </div>
-                <button type="button" onclick="sendMessage()" aria-label="Send message">
-                    <i class="fa-solid fa-paper-plane"></i>
-                </button>
+                <div id="ai-status" class="ai-status" role="status" aria-live="polite">
+                    Local AI · first message downloads a model. Automatic mode prefers WebGPU and falls back to CPU.
+                </div>
+                <small class="ai-disclosure">
+                    Powered by <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener noreferrer">WebLLM</a>
+                    and <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct" target="_blank" rel="noopener noreferrer">SmolLM2</a>.
+                    Chat inference runs on this device (WebGPU, about 376 MB of GPU memory); non-English translation uses MyMemory.
+                </small>
             </div>
-            <div id="ai-status" class="ai-status" role="status" aria-live="polite">
-                Local AI · first message downloads a model. Automatic mode prefers WebGPU and falls back to CPU.
-            </div>
-            <small class="ai-disclosure">
-                Powered by <a href="https://github.com/mlc-ai/web-llm" target="_blank" rel="noopener noreferrer">WebLLM</a>
-                and <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct" target="_blank" rel="noopener noreferrer">SmolLM2</a>.
-                Chat inference runs on this device (WebGPU, about 376 MB of GPU memory); non-English translation uses MyMemory.
-            </small>
         </div>
     </main>
 
