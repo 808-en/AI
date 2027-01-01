@@ -1,6 +1,6 @@
-# Bloxd Agent Blue
+# Bloxd.AI
 
-Bloxd Agent Blue is a static web chat app that runs a real, compact language model in the user's browser. It does not need an API key or a model-hosting server.
+Bloxd.AI is a static web chat app that runs a real, compact language model in the user's browser. It does not need an API key or a model-hosting server.
 
 ## Local AI
 
@@ -28,6 +28,7 @@ Then visit `http://localhost:8000`. The deployed site is https://808-en.github.i
 - `index.html` — Chat interface, code assistant, and settings.
 - `script.js` — Browser model setup, chat context, retrieval, and UI behavior.
 - `themes.css` — Available color themes, selected in Settings under the Theme tab.
+- `logo.jpg`, `loading.gif`, `thinking.gif` — Optional branding and AI status animations; fallback behavior is used until these assets are added. The first-chat screen also shows four random suggestions from a bank of 30.
 - `TRAINING_NOTES.json` — Reference notes retrieved and included in model prompts.
 - `ENGLISH_AND_GRAMMAR.json` — Assistant instructions and language preferences.
 - `credits.html` — Credits page scaffold with empty acknowledgement slots.
