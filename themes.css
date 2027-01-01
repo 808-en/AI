@@ -1,0 +1,248 @@
+/* 
+Welcome to themes.css .
+This page stores the CSS (Cascading Style Sheets) data for the themes available on the site.
+
+You are allowed to copy and repurpose this data, but please keep this comment at the top.
+
+
+Made by Entity1234 on Bloxd.
+        @Entity1234 on BloxdHub
+*/
+
+:root,
+html[data-theme="bloxd"] {
+  --bg: #1e2433;
+  --bg-grid: rgba(255, 255, 255, 0.055);
+  --surface: #283044;
+  --surface-elevated: #313b54;
+  --border: #404c6b;
+  --text: #f4f7ff;
+  --muted: #b0bdd9;
+  --primary: #4f9cf9;
+  --primary-dark: #2f73c7;
+  --primary-text: #0b1628;
+  --secondary: #394461;
+  --secondary-dark: #22293b;
+  --button: #ffd45c;
+  --button-hover: #ffe082;
+  --button-dark: #c99a2e;
+  --button-text: #1e1808;
+  --link: #8fc2ff;
+  --link-hover: #c0ddff;
+  --focus-ring: #ffd45c;
+  --selection: rgba(255, 212, 92, 0.3);
+  --danger: #fb7185;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --code: #d8e8ff;
+  --overlay: rgba(8, 11, 20, 0.55);
+  --shadow: rgba(0, 0, 0, 0.3);
+  --glow: rgba(79, 156, 249, 0.2);
+  --control-bg: #313b54;
+  --control-border: #404c6b;
+  --control-hover: #394461;
+  --card-radius: 0.75rem;
+  --control-radius: 0.5rem;
+  --button-radius: 0.5rem;
+  --surface-blur: 8px;
+}
+
+html[data-theme="bloxdhub"] {
+  --bg: #12151c;
+  --bg-grid: rgba(56, 189, 248, 0.06);
+  --surface: #1a1f2b;
+  --surface-elevated: #232a3a;
+  --border: #323c52;
+  --text: #eef6ff;
+  --muted: #98abc4;
+  --primary: #38bdf8;
+  --primary-dark: #0284c7;
+  --primary-text: #08121c;
+  --secondary: #262e40;
+  --secondary-dark: #151924;
+  --button: #38bdf8;
+  --button-hover: #7dd3fc;
+  --button-dark: #0284c7;
+  --button-text: #08121c;
+  --link: #7dd3fc;
+  --link-hover: #bae6fd;
+  --focus-ring: #38bdf8;
+  --selection: rgba(56, 189, 248, 0.3);
+  --danger: #fb7185;
+  --success: #2dd4bf;
+  --warning: #fbbf24;
+  --code: #a5e8ff;
+  --overlay: rgba(3, 8, 16, 0.72);
+  --shadow: rgba(0, 0, 0, 0.45);
+  --glow: rgba(56, 189, 248, 0.22);
+  --control-bg: #232a3a;
+  --control-border: #323c52;
+  --control-hover: #262e40;
+  --card-radius: 0.65rem;
+  --control-radius: 0.45rem;
+  --button-radius: 0.4rem;
+  --surface-blur: 12px;
+}
+
+html[data-theme="crimson"] {
+  --bg: #1f1417;
+  --bg-grid: rgba(244, 63, 94, 0.07);
+  --surface: #2b1b20;
+  --surface-elevated: #3a242b;
+  --border: #593540;
+  --text: #fff1f2;
+  --muted: #d6b2b9;
+  --primary: #f43f5e;
+  --primary-dark: #be123c;
+  --primary-text: #fff5f6;
+  --secondary: #422830;
+  --secondary-dark: #26161b;
+  --button: #f43f5e;
+  --button-hover: #fb7185;
+  --button-dark: #be123c;
+  --button-text: #fff5f6;
+  --link: #fda4af;
+  --link-hover: #fecdd3;
+  --focus-ring: #fb7185;
+  --selection: rgba(244, 63, 94, 0.3);
+  --danger: #ff8798;
+  --success: #6ee7b7;
+  --warning: #fbbf24;
+  --code: #ffc0ca;
+  --overlay: rgba(18, 5, 10, 0.72);
+  --shadow: rgba(10, 0, 3, 0.45);
+  --glow: rgba(244, 63, 94, 0.22);
+  --control-bg: #3a242b;
+  --control-border: #593540;
+  --control-hover: #422830;
+  --card-radius: 0.6rem;
+  --control-radius: 0.35rem;
+  --button-radius: 0.35rem;
+  --surface-blur: 6px;
+}
+
+html[data-theme="emerald"] {
+  --bg: #10201a;
+  --bg-grid: rgba(16, 185, 129, 0.07);
+  --surface: #162c24;
+  --surface-elevated: #1e3b30;
+  --border: #2e5949;
+  --text: #ecfdf5;
+  --muted: #a7d4c0;
+  --primary: #10b981;
+  --primary-dark: #047857;
+  --primary-text: #052118;
+  --secondary: #224236;
+  --secondary-dark: #11241d;
+  --button: #10b981;
+  --button-hover: #34d399;
+  --button-dark: #047857;
+  --button-text: #052118;
+  --link: #6ee7b7;
+  --link-hover: #a7f3d0;
+  --focus-ring: #34d399;
+  --selection: rgba(16, 185, 129, 0.3);
+  --danger: #fb7185;
+  --success: #6ee7b7;
+  --warning: #fbbf24;
+  --code: #a7f3d0;
+  --overlay: rgba(2, 14, 9, 0.68);
+  --shadow: rgba(0, 8, 4, 0.4);
+  --glow: rgba(16, 185, 129, 0.2);
+  --control-bg: #1e3b30;
+  --control-border: #2e5949;
+  --control-hover: #224236;
+  --card-radius: 1rem;
+  --control-radius: 0.6rem;
+  --button-radius: 999px;
+  --surface-blur: 10px;
+}
+
+html[data-theme="amethyst"] {
+  --bg: #1a1526;
+  --bg-grid: rgba(168, 85, 247, 0.07);
+  --surface: #251e36;
+  --surface-elevated: #312747;
+  --border: #4c3d6e;
+  --text: #faf5ff;
+  --muted: #c8b6e2;
+  --primary: #a855f7;
+  --primary-dark: #7e22ce;
+  --primary-text: #ffffff;
+  --secondary: #392e52;
+  --secondary-dark: #1f182e;
+  --button: #a855f7;
+  --button-hover: #c084fc;
+  --button-dark: #7e22ce;
+  --button-text: #ffffff;
+  --link: #d8b4fe;
+  --link-hover: #e9d5ff;
+  --focus-ring: #c084fc;
+  --selection: rgba(168, 85, 247, 0.32);
+  --danger: #fb7185;
+  --success: #6ee7b7;
+  --warning: #fcd34d;
+  --code: #e9d5ff;
+  --overlay: rgba(10, 4, 20, 0.72);
+  --shadow: rgba(5, 0, 15, 0.45);
+  --glow: rgba(168, 85, 247, 0.26);
+  --control-bg: #312747;
+  --control-border: #4c3d6e;
+  --control-hover: #392e52;
+  --card-radius: 1.1rem;
+  --control-radius: 0.75rem;
+  --button-radius: 0.75rem;
+  --surface-blur: 14px;
+}
+
+html[data-theme="sunset"] {
+  --bg: #211712;
+  --bg-grid: rgba(249, 115, 22, 0.07);
+  --surface: #2e2019;
+  --surface-elevated: #3d2a20;
+  --border: #614130;
+  --text: #fff7ed;
+  --muted: #dec0ad;
+  --primary: #f97316;
+  --primary-dark: #c2410c;
+  --primary-text: #1c0b02;
+  --secondary: #4a3327;
+  --secondary-dark: #291b14;
+  --button: #fb923c;
+  --button-hover: #fdba74;
+  --button-dark: #c2410c;
+  --button-text: #291204;
+  --link: #fdba74;
+  --link-hover: #fed7aa;
+  --focus-ring: #fb923c;
+  --selection: rgba(249, 115, 22, 0.3);
+  --danger: #fb7185;
+  --success: #86efac;
+  --warning: #facc15;
+  --code: #fed7aa;
+  --overlay: rgba(20, 8, 2, 0.7);
+  --shadow: rgba(12, 4, 0, 0.42);
+  --glow: rgba(249, 115, 22, 0.23);
+  --control-bg: #3d2a20;
+  --control-border: #614130;
+  --control-hover: #4a3327;
+  --card-radius: 0.9rem;
+  --control-radius: 0.65rem;
+  --button-radius: 0.65rem;
+  --surface-blur: 9px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  flex-shrink: 0;
+}
+
+.swatch-bloxd { background: #4f9cf9; }
+.swatch-bloxdhub { background: #38bdf8; }
+.swatch-crimson { background: #f43f5e; }
+.swatch-emerald { background: #10b981; }
+.swatch-amethyst { background: #a855f7; }
+.swatch-sunset { background: #f97316; }
